@@ -150,7 +150,13 @@ body.profile-open { overflow: hidden; }
    hidden が外れて表示に切り替わるタイミングでアニメーションが始まり、
    閉じて開き直すたびに再生される。見出し→本文の順に少しずらす */
 .profile-section.open .profile-viewer-head {
-  animation: rise-in 0.5s ease-out backwards;
+  /* transform を使う rise-in だと、中のもどるボタン（fixed）の基準が
+     一瞬ヘッダーになって上に映るため、透明度だけのアニメーションにする */
+  animation: fade-in 0.5s ease-out backwards;
+}
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 .profile-section.open .profile-viewer-body {
   animation: rise-in 0.5s ease-out 0.05s backwards;
