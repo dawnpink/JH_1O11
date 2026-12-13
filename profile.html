@@ -201,6 +201,40 @@ body.profile-open { overflow: hidden; }
   line-height: 1.6;
   color: var(--text);
 }
+
+/* ---------- イメージソングと歌詞 ---------- */
+.song-lyrics { line-height: 1.95; }
+.song-title {
+  display: inline-block;
+  font-weight: 700;
+  color: #bd7f6f;
+  margin-bottom: 6px;
+}
+.song-pair {
+  margin-top: 26px;
+  text-align: center;
+}
+.song-pair-mark {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0 0 18px;
+  font-size: 1.5rem;
+  color: #bd7f6f;
+}
+.song-pair-mark::before,
+.song-pair-mark::after {
+  content: "";
+  flex: 1;
+  border-top: 2px dotted var(--dawn-pink);
+}
+.song-pair-lyrics { margin: 0; }
+.song-pair-title {
+  margin: 10px 0 0;
+  text-align: right;
+  color: #bd7f6f;
+  font-weight: 700;
+}
 </style>
 <style>
 /* 枠（シェル）の中では内側のタブバーとスピーカーボタンを隠す */
@@ -356,11 +390,33 @@ if (window.self !== window.top) {
       <h2 class="profile-viewer-title">イメージソングと歌詞</h2>
     </div>
     <div class="profile-viewer-body">
-    <table class="profile-table">
-      <tr><th>曲名</th><td>MAGIC</td></tr>
-      <tr><th>アーティスト</th><td>Mrs.GreenApple</td></tr>
-      <tr><th>歌詞</th><td>寂しい夜隠れるシャイな君だけど</td></tr>
+    <table class="compare-table song-table">
+      <thead>
+        <tr><th class="col-item">曲名</th><th class="col-jack">ジャック</th><th class="col-amelia">アメリア</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th>「Magic」</th>
+          <td class="song-lyrics">Hey！ 白昼夢スターライト<br>眩しいけど見る まだ終われない<br>平気なフリをしてない？<br>寂しい夜 隠れるシャイな君だけど</td>
+          <td class="song-lyrics">Hey！ 永遠のトワイライト<br>優しい人で居たいと痛いが止まんない<br>平和を願い続けたい<br>苦しい意味 忘れた busy な君だけど</td>
+        </tr>
+        <tr>
+          <th>「不思議な絆」</th>
+          <td class="song-lyrics">ああなぜだろう　おまえを見てると<br>何かが目覚めるこの胸の奥底で</td>
+          <td class="song-lyrics">振り返らない　過去はもう二度と<br>私は変わったの　そばにいて欲しいのは<br>前に進む勇気　私にくれる人よ</td>
+        </tr>
+        <tr>
+          <th>それぞれの曲</th>
+          <td class="song-lyrics"><span class="song-title">「キミノカゼニナル」</span><br>ヒトはいつの時代も<br>傷つけあうことしか<br>できない運命（さだめ）だから<br>君が望むのなら　君の力（かぜ）になる</td>
+          <td class="song-lyrics"><span class="song-title">「モノクロ∞ブルースカイ」</span><br>見上げた青い空が　鮮やかに映った<br>できればこんな風に<br>色染めてみたいから</td>
+        </tr>
+      </tbody>
     </table>
+    <div class="song-pair">
+      <p class="song-pair-mark" aria-hidden="true">&amp;</p>
+      <p class="song-lyrics song-pair-lyrics">二人の願い　二人の生命（いのち）<br>二人の心に溢れるのは愛よ<br>日は昇り　また沈む　いつの世も変わらぬは　恋心</p>
+      <p class="song-pair-title">「夢叶う」</p>
+    </div>
     </div>
   </section>
 </main>
