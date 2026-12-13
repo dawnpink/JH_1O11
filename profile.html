@@ -83,14 +83,25 @@ body.profile-open { overflow: hidden; }
   z-index: 1000;
   background: var(--bg);
   flex-direction: column;
-  padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+  /* 上に呼吸を作る（2026-12-13 ゆらちゃん「上にぎゅっとなってる」） */
+  padding: calc(30px + env(safe-area-inset-top)) 16px calc(14px + env(safe-area-inset-bottom));
 }
 .profile-viewer-head {
   display: flex;
-  align-items: center;
-  gap: 10px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
   flex: 0 0 auto;
-  margin-bottom: 10px;
+  margin-bottom: 18px;
+  padding: 0 4px;
+}
+/* タイトルの上の小さい英字ラベル（他ページの見出しと揃える） */
+.profile-viewer-head::before {
+  content: "PROFILE";
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: var(--dawn-pink);
 }
 .profile-viewer-head .back-button {
   margin-bottom: 0;
@@ -117,7 +128,7 @@ body.profile-open { overflow: hidden; }
   .profile-section.open .profile-back { animation: none; }
 }
 .profile-viewer-title {
-  font-size: 1.08rem;
+  font-size: 1.4rem;
   font-weight: 700;
   line-height: 1.4;
   margin: 0;
@@ -127,7 +138,13 @@ body.profile-open { overflow: hidden; }
   min-height: 0;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
-  padding: 2px 2px 84px; /* 下中央のもどるボタンに最後の行が隠れない余白 */
+  /* セクション全体を白いカードにして背景との距離を作る（2026-12-13 試行） */
+  background: rgba(255, 255, 255, 0.88);
+  border-radius: 18px;
+  box-shadow:
+    0 2px 6px rgba(90, 70, 60, 0.04),
+    0 14px 38px rgba(90, 70, 60, 0.07);
+  padding: 20px 16px 96px; /* 下はもどるボタンに最後の行が隠れない余白 */
 }
 /* 全画面表示を開いたとき、中身がふわっと出てくる。
    hidden が外れて表示に切り替わるタイミングでアニメーションが始まり、
