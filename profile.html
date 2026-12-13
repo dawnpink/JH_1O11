@@ -203,6 +203,11 @@ body.profile-open { overflow: hidden; }
 }
 
 /* ---------- イメージソングと歌詞 ---------- */
+/* 曲名が改行されないよう、項目列を広めにして折り返しを止める */
+.song-table thead th.col-item { width: 26%; }
+.song-table thead th.col-jack,
+.song-table thead th.col-amelia { width: 37%; }
+.song-table tbody th { white-space: nowrap; }
 .song-lyrics { line-height: 1.95; }
 .song-title {
   display: inline-block;
