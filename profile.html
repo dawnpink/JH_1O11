@@ -144,7 +144,10 @@ body.profile-open { overflow: hidden; }
   box-shadow:
     0 2px 6px rgba(90, 70, 60, 0.04),
     0 14px 38px rgba(90, 70, 60, 0.07);
-  padding: 20px 16px 96px; /* 下はもどるボタンに最後の行が隠れない余白 */
+  padding: 20px 16px 24px;
+  /* カードの下辺ともどるボタンがぴったり重ならないよう、
+     カードはボタンの上で終わらせ、ボタンは背景の上に置く */
+  margin-bottom: 72px;
 }
 /* 全画面表示を開いたとき、中身がふわっと出てくる。
    hidden が外れて表示に切り替わるタイミングでアニメーションが始まり、
