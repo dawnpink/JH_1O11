@@ -617,6 +617,7 @@ body.profile-open { overflow: hidden; }
 .compare-table,
 .profile-table {
   width: 100%;
+  margin-inline: 0;
   border-collapse: collapse;
   table-layout: fixed;
   font-variant-numeric: tabular-nums;
@@ -625,7 +626,6 @@ body.profile-open { overflow: hidden; }
 .compare-table td,
 .profile-table th,
 .profile-table td {
-  text-align: left;
   padding: 16px 8px;
   border-bottom: 1px solid var(--hairline-soft);
   font-size: 14px;
@@ -633,25 +633,29 @@ body.profile-open { overflow: hidden; }
   vertical-align: top;
   overflow-wrap: break-word;
 }
+.compare-table th,
+.compare-table td { text-align: center; }
+.profile-table th,
+.profile-table td { text-align: left; }
 .compare-table thead th {
   font-family: var(--font-mincho);
   font-size: 13.5px;
   font-weight: 600;
   letter-spacing: 0.14em;
+  text-indent: 0.14em;
   color: var(--ink);
   border-bottom: 1px solid var(--hairline);
   padding-top: 14px;
 }
-.compare-table thead th.col-item { width: 26%; }
+.compare-table thead th.col-item { width: 30%; }
 .compare-table thead th.col-jack,
-.compare-table thead th.col-amelia { width: 37%; text-align: center; }
-.compare-table td.cell-jack,
-.compare-table td.cell-amelia { text-align: center; }
+.compare-table thead th.col-amelia { width: 35%; }
 .compare-table tbody th {
   font-family: var(--font-mincho);
   font-size: 13px;
   font-weight: 500;
   letter-spacing: 0.06em;
+  text-indent: 0.06em;
   color: var(--muted);
 }
 .compare-table tbody tr:last-child th,
@@ -660,17 +664,17 @@ body.profile-open { overflow: hidden; }
 .profile-table tr:last-child td { border-bottom: none; }
 .profile-table th { width: 30%; color: var(--muted); font-weight: 500; }
 @media (max-width: 640px) {
-  .compare-table thead th.col-item { width: 24%; }
   .compare-table th,
   .compare-table td { padding: 14px 5px; font-size: 13px; }
   .profile-viewer-body { padding: 8px 16px 16px; }
   .card { padding: 24px 20px; }
 }
-/* イメージソング表は左揃えのまま */
-.song-table td.cell-jack,
-.song-table td.cell-amelia,
-.song-table thead th.col-jack,
-.song-table thead th.col-amelia { text-align: left; }
+/* イメージソング表は列幅・余白を揃え、歌詞の左揃えだけ保つ */
+.song-table th,
+.song-table td {
+  text-align: left;
+  text-indent: 0;
+}
 .song-table tbody th { white-space: nowrap; }
 .song-lyrics { line-height: 1.95; }
 .song-title {
