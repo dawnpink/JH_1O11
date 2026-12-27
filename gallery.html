@@ -9,233 +9,7 @@
 <title>ギャラリー | JMデータベース</title>
 <!-- ?v= はキャッシュ対策：古い style.css がブラウザに残っていて
      レイアウトが崩れるのを防ぐため、CSSを更新したら数字を上げる -->
-<link rel="stylesheet" href="style.css?v=27">
-<style>
-/* ============================================================
-   ギャラリー必須スタイル（このページ内に直接記載）
-   外部 style.css の読み込み遅延・キャッシュ不整合で
-   画像タイルの高さが潰れる事故を防ぐため、ギャラリーと
-   ライトボックスの要のルールは gallery.html と一体で持つ。
-   style.css 側の同名ルールと同じ値にそろえてある。
-   ============================================================ */
-.gallery-tabs {
-  display: flex;
-  gap: 3px;
-  background: #f2f2f2;
-  border-radius: 10px;
-  padding: 3px;
-  margin-bottom: 13px;
-  /* スクロールしても画面上部に張り付く（背景は不透明で透けない） */
-  position: sticky;
-  top: 8px;
-  z-index: 500;
-  box-shadow: 0 0 0 6px #fdfdfa, 0 10px 14px -6px rgba(0, 0, 0, 0.18);
-}
-.gallery-tab {
-  flex: 1 1 0;
-  min-width: 0;
-  font-family: inherit;
-  /* カテゴリが5つになり「ポートフォリオ」が2行に折り返すため、
-     フォントを小さくし改行禁止にして1行に収める（ゆらちゃん選択の方法）。
-     幅は文字数に応じて配分し、長いラベルが潰れないようにする */
-  font-size: 0.82rem;
-  white-space: nowrap;
-  min-height: 44px;
-  padding: 10px 2px;
-  border: none;
-  border-radius: 8px;
-  background: transparent;
-  /* 小さい文字の読みやすさのため、style.css の --muted と同じ一段濃いグレー */
-  color: #6f6f6f;
-  cursor: pointer;
-}
-.gallery-tab[data-category="illust"] { flex-grow: 4; }
-.gallery-tab[data-category="template"] { flex-grow: 5; }
-.gallery-tab[data-category="other"] { flex-grow: 3; }
-.gallery-tab[data-category="gift"] { flex-grow: 1.5; }
-.gallery-tab[data-category="portfolio"] { flex-grow: 6; }
-.gallery-tab.current {
-  background: #111111;
-  color: #ffffff;
-  font-weight: 700;
-}
-.gallery-grid {
-  display: grid;
-  /* スマホでも3列。一覧性優先で隙間は小さめ */
-  grid-template-columns: repeat(3, 1fr);
-  gap: 6px;
-}
-@media (min-width: 640px) {
-  .gallery-grid { gap: 10px; }
-}
-.gallery-grid figure {
-  margin: 0;
-  border: 1px solid #f0f0f0;
-  border-radius: 12px;
-  overflow: hidden;
-  background: #fafafa;
-  cursor: pointer;
-  /* 描き直されるたびに、ふわっと出てくる（style.css 側と同値）。
-     時間差の animation-delay は描画側でタイルごとに指定する */
-  animation: rise-in 0.5s ease-out backwards;
-}
-/* ふわっと浮き上がる表示のキーフレーム（style.css 側と同値。
-   このページは要のルールをページ内に複製して持つ方針のため、こちらにも置く） */
-@keyframes rise-in {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-.gallery-grid .gallery-thumb {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 3 / 4;
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
-  display: block;
-  /* タップ時の拡大をなめらかにする（style.css 側と同値） */
-  transition: transform 0.2s ease;
-  -webkit-touch-callout: none;
-  -webkit-user-drag: none;
-  user-select: none;
-  -webkit-user-select: none;
-}
-/* グリッド画像をタップした瞬間だけ、ほんの少し拡大する（style.css 側と同値）。
-   親の figure が overflow: hidden なので、はみ出しはタイル内で収まる。
-   ライトボックス内の画像には付けない */
-.gallery-grid figure:active .gallery-thumb {
-  transform: scale(1.03);
-}
-/* 動きを減らす設定の端末では拡大しない・ふわっと表示もしない */
-@media (prefers-reduced-motion: reduce) {
-  .gallery-grid figure:active .gallery-thumb { transform: none; }
-  .gallery-grid .gallery-thumb { transition: none; }
-  .gallery-grid figure { animation: none; }
-}
-.gallery-grid figcaption {
-  font-size: 0.78rem;
-  padding: 4px 6px;
-  color: #3d3d3d;
-  line-height: 1.4;
-  /* 3列でも行が揃うよう、タイトルは1行で省略 */
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-@media (min-width: 640px) {
-  .gallery-grid figcaption { font-size: 0.95rem; padding: 6px 10px; }
-}
-.gallery-count {
-  position: absolute;
-  right: 6px;
-  bottom: 6px;
-  background: rgba(0, 0, 0, 0.65);
-  color: #ffffff;
-  font-size: 0.8rem;
-  line-height: 1.4;
-  padding: 2px 8px;
-  border-radius: 999px;
-}
-#gallery-empty { font-size: 1rem; }
-#lightbox {
-  position: fixed;
-  inset: 0;
-  height: 100vh;
-  height: 100dvh;
-  background: rgba(0, 0, 0, 0.88);
-  z-index: 1000;
-  display: none;
-  align-items: center;
-  justify-content: center;
-  flex-direction: column;
-  padding: 16px;
-}
-#lightbox.open { display: flex; }
-/* ステージ方式：画像を表示するステージの高さを固定し（ライトボックスの
-   高さからキャプション＋ボタン＋余白を引いた残り全部）、画像はその中で
-   contain 表示する。横長・縦長・正方形どの画像でもキャプションと
-   ボタンの位置が変わらないので、続けてタップしても押し間違えない */
-.lightbox-content {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  width: 100%;
-  height: 100%;
-  min-height: 0;
-}
-.lightbox-img-wrap {
-  position: relative;
-  line-height: 0;
-  width: 100%;
-  min-height: 0;
-  /* 残りの高さをすべてステージが受け持つ（＝ステージの高さは固定） */
-  flex: 1 1 auto;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-#lightbox-img {
-  width: min(92vw, 900px);
-  /* ステージいっぱいの高さ。画像は background の contain で中央に収まる */
-  height: 100%;
-  background-size: contain;
-  background-position: center;
-  background-repeat: no-repeat;
-  border-radius: 8px;
-  -webkit-touch-callout: none;
-  -webkit-user-drag: none;
-  user-select: none;
-  -webkit-user-select: none;
-}
-.lightbox-shield {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  background: transparent;
-  -webkit-touch-callout: none;
-  user-select: none;
-  -webkit-user-select: none;
-}
-/* キャプションは高さ固定（長い文でも折り返してボタンを押し下げない） */
-#lightbox-caption {
-  color: #fff;
-  margin: 12px 0 0;
-  font-size: 1rem;
-  line-height: 24px;
-  height: 24px;
-  max-width: 100%;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  flex: none;
-}
-.lightbox-nav {
-  flex: none;
-  display: flex;
-  gap: 12px;
-  margin-top: 10px;
-  /* iPhone Safari の下部バーやホームインジケータにボタンが重ならないよう、
-     safe-area 分＋少し上へ余裕を持たせる */
-  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 10px);
-}
-.lightbox-nav button {
-  font-family: inherit;
-  font-size: 1rem;
-  min-height: 44px;
-  padding: 8px 22px;
-  border-radius: 8px;
-  border: 1px solid #fff;
-  background: transparent;
-  color: #fff;
-  cursor: pointer;
-}
-</style>
-<style>
-/* 枠（シェル）の中では内側のタブバーとスピーカーボタンを隠す */
-html.framed .tab-bar { display: none !important; }
-html.framed #bgm-toggle { display: none !important; }
-html.framed main { padding-bottom: 24px !important; }
-</style>
+<link rel="stylesheet" href="style.css?v=28">
 <script>
 if (window.self !== window.top) {
   document.documentElement.classList.add('framed');
@@ -255,6 +29,7 @@ if (window.self !== window.top) {
 
   <!-- 分類タブ -->
   <div class="gallery-tabs" role="tablist">
+    <span class="gallery-pill" aria-hidden="true"></span>
     <button type="button" class="gallery-tab current" data-category="illust">イラスト</button>
     <button type="button" class="gallery-tab" data-category="template">テンプレート</button>
     <button type="button" class="gallery-tab" data-category="other">その他</button>
@@ -367,7 +142,7 @@ if (window.self !== window.top) {
         var fig = document.createElement('figure');
         /* 並び順に時間差を付けてふわっと出す。
            1つにつき0.05秒ずつ、上限0.4秒（9個目以降はすべて0.4秒） */
-        fig.style.animationDelay = (Math.min(i, 8) * 0.05) + 's';
+        fig.style.animationDelay = (Math.min(i, 8) * 0.08) + 's';
         // 保存対策：<img> は使わず、div の background-image で表示する
         var thumb = document.createElement('div');
         thumb.className = 'gallery-thumb';
@@ -459,10 +234,24 @@ if (window.self !== window.top) {
     function hide() { lightbox.classList.remove('open'); notifyOverlay(false); }
 
     var tabs = document.querySelectorAll('.gallery-tab');
+    /* 分類タブの白いピルをにゅるっと滑らせる */
+    var pill = document.querySelector('.gallery-pill');
+    function movePill(tab, animate) {
+      if (!pill || !tab) return;
+      if (!animate) pill.style.transition = 'none';
+      pill.style.width = tab.offsetWidth + 'px';
+      pill.style.transform = 'translateX(' + tab.offsetLeft + 'px)';
+      if (!animate) requestAnimationFrame(function(){ pill.style.transition = ''; });
+    }
+    movePill(document.querySelector('.gallery-tab.current'), false);
+    window.addEventListener('resize', function(){
+      movePill(document.querySelector('.gallery-tab.current'), false);
+    });
     tabs.forEach(function (tab) {
       tab.addEventListener('click', function () {
         tabs.forEach(function (t) { t.classList.remove('current'); });
         tab.classList.add('current');
+        movePill(tab, true);
         hide();
         render(tab.getAttribute('data-category'));
         // カテゴリが変わったら、先頭から見られるようスクロールを戻す
@@ -520,10 +309,6 @@ if (window.self !== window.top) {
   })();
 </script>
 
-<footer>
-  <svg class="footer-heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" fill="#e3b3ab"/></svg>
-  <p class="site-subtitle">JACK × AMELIA DATABASE</p>
-</footer>
 
 
 <nav class="tab-bar" aria-label="メインナビゲーション">
@@ -755,6 +540,36 @@ if (window.self !== window.top) {
   document.addEventListener('pointerdown', recover);
   if (isOn()) start();
   update();
+})();
+</script>
+
+<script>
+/* 下部タブバーの白いピルを現在地へにゅるっと滑らせる */
+(function () {
+  var inner = document.querySelector('.tab-bar-inner');
+  if (!inner) return;
+  var pill = document.createElement('span');
+  pill.className = 'tab-pill';
+  pill.setAttribute('aria-hidden', 'true');
+  inner.insertBefore(pill, inner.firstChild);
+  var links = inner.querySelectorAll('a');
+  function move(a, animate) {
+    if (!a) return;
+    if (!animate) pill.style.transition = 'none';
+    pill.style.width = a.offsetWidth + 'px';
+    pill.style.transform = 'translateX(' + a.offsetLeft + 'px)';
+    if (!animate) requestAnimationFrame(function(){ pill.style.transition = ''; });
+  }
+  function current() { return inner.querySelector('a.current') || links[0]; }
+  move(current(), false);
+  window.addEventListener('resize', function(){ move(current(), false); });
+  links.forEach(function(a){
+    a.addEventListener('click', function(){
+      links.forEach(function(x){ x.classList.remove('current'); x.removeAttribute('aria-current'); });
+      a.classList.add('current'); a.setAttribute('aria-current','page');
+      move(a, true);
+    });
+  });
 })();
 </script>
 </body>

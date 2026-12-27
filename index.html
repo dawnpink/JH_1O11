@@ -15,204 +15,9 @@
 <meta property="og:url" content="https://dawnpink.github.io/JH_1O11/">
 <meta property="og:image" content="https://dawnpink.github.io/JH_1O11/ogp.jpg?v=2">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="style.css?v=27">
-<style>
-/* ============================================================
-   合言葉ゲート画面のデザイン統一（このページ専用の上書き）
-   style.css の「合言葉ゲート」の指定を、現行サイト全体の
-   透明感のあるデザインに合わせて上書きする。
-   対象はゲート画面の見た目だけで、判定ロジックや文言は変えない
-   ============================================================ */
-/* 背景：半透明の温かみのある白＋すりガラスで、後ろのホームページが
-   ぼんやり透けて見えるようにする。その上に、上部のごく薄い
-   淡ピンクのグラデーション（body の指定と同じ値）を重ねる */
-#gate-overlay {
-  background-color: rgba(253, 253, 250, 0.55);
-  -webkit-backdrop-filter: blur(18px) saturate(1.4);
-  backdrop-filter: blur(18px) saturate(1.4);
-  background-image: linear-gradient(
-    180deg,
-    rgba(227, 179, 171, 0.20) 0,
-    rgba(227, 179, 171, 0.08) 180px,
-    rgba(253, 253, 250, 0) 460px
-  );
-  background-repeat: no-repeat;
-}
-/* カードの後ろに敷く、淡いドーンピンクの柔らかい光。
-   画面中央（＝カードの位置）にぼんやり広がるだけの控えめなグロー */
-#gate-overlay::before {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: min(560px, 130vw);
-  height: min(560px, 130vw);
-  transform: translate(-50%, -50%);
-  background: radial-gradient(
-    circle,
-    rgba(227, 179, 171, 0.38) 0%,
-    rgba(227, 179, 171, 0.16) 45%,
-    rgba(227, 179, 171, 0) 70%
-  );
-  pointer-events: none;
-}
-/* 中央のカード：オーバーレイよりさらに軽い半透明の白＋すりガラス、
-   境界は線でなく、一段柔らかく薄くした影で浮かせる */
-.gate-box {
-  background: rgba(255, 255, 255, 0.55);
-  -webkit-backdrop-filter: blur(16px) saturate(1.5);
-  backdrop-filter: blur(16px) saturate(1.5);
-  border: none;
-  border-radius: var(--radius);
-  box-shadow:
-    0 2px 6px rgba(90, 70, 60, 0.03),
-    0 14px 38px rgba(90, 70, 60, 0.05);
-  padding: 44px 32px 38px;
-  /* サイトの他のカードと同じ「ふわっと上がる」入場アニメーション
-     （rise-in の keyframes は style.css 側の定義を使う） */
-  animation: rise-in 0.5s ease-out backwards;
-}
-/* カード上部の小さいハート（フッターと同じ淡いドーンピンク）。
-   英字行を無くしたので、ハートが主役になるよう上下の余白を整える */
-.gate-heart {
-  display: block;
-  width: 18px;
-  height: 18px;
-  margin: 0 auto 16px;
-}
-/* 見出しは本文と同じ Zen Maru Gothic に統一する
-   （style.css の Monomaniac One 指定を上書き） */
-.gate-box h1 {
-  font-family: "Zen Maru Gothic", "Hiragino Maru Gothic ProN",
-    "Hiragino Sans", "Noto Sans JP", sans-serif;
-  font-size: 1.3rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  margin: 0 0 16px;
-}
-/* 入力欄：薄い罫線のまま、フォーカス時は淡いドーンピンクの輪郭。
-   文字サイズ16px（iOSの自動ズーム防止）は style.css の指定を維持 */
-.gate-box input {
-  background: rgba(255, 255, 255, 0.6);
-  border: 1px solid var(--border);
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
-  /* 入力文字は中央寄せ＋字間を少し広げ、高さも少し大きくする。
-     下のボタンと高さ・角丸を揃えるため上下パディングは同じ値 */
-  text-align: center;
-  letter-spacing: 0.12em;
-  padding: 14px 12px;
-  margin: 14px 0 16px;
-  /* ボタンと高さをぴったり揃える（box-sizing: border-box 前提） */
-  height: 50px;
-}
-.gate-box input:focus {
-  outline: none;
-  border-color: var(--dawn-pink);
-  box-shadow: 0 0 0 3px rgba(227, 179, 171, 0.30);
-}
-/* ボタン：淡いドーンピンク基調にし、文字は濃いグレー（--text）で
-   読みやすくする。高さ・角丸は入力欄と揃える（上下パディング同じ値、
-   角丸は style.css 側の 8px が両方に当たる）。
-   押したときは少し沈む控えめな反応を付ける */
-.gate-box button {
-  background: var(--dawn-pink);
-  color: var(--text);
-  padding: 14px 12px;
-  /* 入力欄と高さをぴったり揃える */
-  height: 50px;
-  transition: transform 0.12s ease, background-color 0.12s ease;
-}
-.gate-box button:active {
-  transform: translateY(1px);
-  background: #d9a298;
-}
-/* 動きを減らす設定の端末では、入場アニメーションと沈み込みをしない */
-@media (prefers-reduced-motion: reduce) {
-  .gate-box { animation: none; }
-  .gate-box button { transition: none; }
-  .gate-box button:active { transform: none; }
-}
-/* エラー文：読みやすい赤系のまま、濃さだけ落として全体に馴染ませる */
-.gate-error { color: #b8504a; }
-/* 「このサイトについて」の文章：単語の途中で改行しないようにする
-   （.nw で包んだ言葉はひとかたまりで改行し、禁則も厳しめに効かせる） */
-.card p { line-break: strict; }
-.nw { white-space: nowrap; }
-/* BGM選択画面：質問文と、オフ側ボタンの控えめな見た目 */
-.bgm-text {
-  margin: 0 0 18px;
-  color: var(--text);
-}
-.bgm-off-btn {
-  background: rgba(255, 255, 255, 0.7) !important;
-  margin-top: 10px;
-}
-/* スピーカーボタンの見た目は style.css の共通指定を使う */
-
-/* スピーカーボタンを押すと出る、オン／オフと音量の小さなパネル */
-#bgm-panel {
-  position: fixed;
-  top: calc(62px + env(safe-area-inset-top));
-  right: 12px;
-  z-index: 901;
-  width: 224px;
-  padding: 12px 14px;
-  border-radius: 16px;
-  border: 1px solid rgba(240, 240, 240, 0.9);
-  background: rgba(255, 255, 255, 0.72);
-  -webkit-backdrop-filter: blur(14px) saturate(1.4);
-  backdrop-filter: blur(14px) saturate(1.4);
-  box-shadow: 0 6px 24px rgba(90, 70, 60, 0.12);
-}
-.bgm-panel-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-.bgm-panel-row + .bgm-panel-row { margin-top: 10px; }
-.bgm-panel-label {
-  font-size: 0.85rem;
-  color: var(--muted);
-  flex: 0 0 auto;
-}
-#bgm-panel-toggle {
-  font-family: inherit;
-  font-size: 0.85rem;
-  min-height: 32px;
-  padding: 4px 14px;
-  border-radius: 999px;
-  border: 1px solid var(--border);
-  background: var(--surface);
-  color: var(--text);
-  cursor: pointer;
-}
-#bgm-volume {
-  flex: 1 1 auto;
-  min-width: 0;
-  accent-color: #e3b3ab;
-}
-
-/* シェル：枠は画面いっぱいに広げ、中身はiframeがスクロールする。
-   枠の中で全画面表示（SSビューア等）が開いている間は、
-   中身からの通知でタブバーを隠し、ボタン類が隠れないようにする */
-html, body { height: 100%; }
-body { overflow: hidden; }
-#frame {
-  position: fixed;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  border: 0;
-  display: block;
-}
-body.overlay-open .tab-bar {
-  visibility: hidden;
-  pointer-events: none;
-}
-</style>
+<link rel="stylesheet" href="style.css?v=28">
 </head>
-<body>
+<body class="shell">
 
 <!-- ============================================================
      合言葉ゲート（簡易パスワード）
@@ -223,7 +28,6 @@ body.overlay-open .tab-bar {
      ============================================================ -->
 <div id="gate-overlay">
   <div class="gate-box" id="pass-box">
-    <svg class="gate-heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" fill="#e3b3ab"/></svg>
     <h1>Password</h1>
     <input type="password" id="gate-input" placeholder="固定ツイート参照" autocomplete="off">
     <button id="gate-button" type="button">ひらく</button>
@@ -231,7 +35,6 @@ body.overlay-open .tab-bar {
   </div>
   <!-- パスワードの後に表示する、BGMのオン／オフ選択画面 -->
   <div class="gate-box" id="bgm-box" hidden>
-    <svg class="gate-heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" fill="#e3b3ab"/></svg>
     <h1>BGM</h1>
     <p class="bgm-text">BGMを流しますか？</p>
     <button id="bgm-on" type="button">オンで入る</button>
@@ -317,10 +120,6 @@ body.overlay-open .tab-bar {
 
 <iframe id="frame" src="home.html" title="コンテンツ"></iframe>
 
-<footer>
-  <svg class="footer-heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" fill="#e3b3ab"/></svg>
-  <p class="site-subtitle">JACK × AMELIA DATABASE</p>
-</footer>
 
 
 <nav class="tab-bar" aria-label="メインナビゲーション">
@@ -565,6 +364,36 @@ window.addEventListener('message', function (e) {
       ev.preventDefault();
       if (frame.getAttribute('src') !== a.dataset.page) frame.src = a.dataset.page;
       links.forEach(function (x) { x.classList.toggle('current', x === a); });
+    });
+  });
+})();
+</script>
+
+<script>
+/* 下部タブバーの白いピルを現在地へにゅるっと滑らせる */
+(function () {
+  var inner = document.querySelector('.tab-bar-inner');
+  if (!inner) return;
+  var pill = document.createElement('span');
+  pill.className = 'tab-pill';
+  pill.setAttribute('aria-hidden', 'true');
+  inner.insertBefore(pill, inner.firstChild);
+  var links = inner.querySelectorAll('a');
+  function move(a, animate) {
+    if (!a) return;
+    if (!animate) pill.style.transition = 'none';
+    pill.style.width = a.offsetWidth + 'px';
+    pill.style.transform = 'translateX(' + a.offsetLeft + 'px)';
+    if (!animate) requestAnimationFrame(function(){ pill.style.transition = ''; });
+  }
+  function current() { return inner.querySelector('a.current') || links[0]; }
+  move(current(), false);
+  window.addEventListener('resize', function(){ move(current(), false); });
+  links.forEach(function(a){
+    a.addEventListener('click', function(){
+      links.forEach(function(x){ x.classList.remove('current'); x.removeAttribute('aria-current'); });
+      a.classList.add('current'); a.setAttribute('aria-current','page');
+      move(a, true);
     });
   });
 })();

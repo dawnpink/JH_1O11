@@ -7,246 +7,7 @@
 <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
 <meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
 <title>プロフィール | JMデータベース</title>
-<link rel="stylesheet" href="style.css?v=27">
-<style>
-/* ---------- プロフィール：項目一覧ボタン ---------- */
-.profile-menu {
-  display: flex;
-  flex-direction: column;
-  gap: 9px;
-}
-.profile-menu-button {
-  font-family: inherit;
-  width: 100%;
-  text-align: left;
-  font-weight: 700;
-  font-size: 1.02rem;
-  line-height: 1.5;
-  padding: 11px 44px 11px 18px;
-  min-height: 44px;
-  position: relative;
-  /* カードと同じく、境界は線でなく柔らかい影で浮かせる */
-  background: rgba(255, 255, 255, 0.85);
-  color: var(--text);
-  border: none;
-  border-radius: var(--radius);
-  box-shadow:
-    0 2px 6px rgba(90, 70, 60, 0.04),
-    0 14px 38px rgba(90, 70, 60, 0.07);
-  cursor: pointer;
-  transition: transform 0.12s ease, box-shadow 0.12s ease;
-}
-/* 押した瞬間だけ、ほんの少し沈んで影が弱まる控えめな反応 */
-.profile-menu-button:active {
-  transform: translateY(1px);
-  box-shadow:
-    0 1px 3px rgba(90, 70, 60, 0.04),
-    0 6px 18px rgba(90, 70, 60, 0.05);
-}
-/* 開いたとき、ボタンが少しずつ時間差でふわっと出てくる
-   （キーフレーム rise-in は style.css 側の共通定義を使う。
-     時間差は1つにつき0.05秒ずつ、6個目で0.25秒まで） */
-.profile-menu-button {
-  animation: rise-in 0.5s ease-out backwards;
-}
-.profile-menu-button:nth-child(2) { animation-delay: 0.05s; }
-.profile-menu-button:nth-child(3) { animation-delay: 0.1s; }
-.profile-menu-button:nth-child(4) { animation-delay: 0.15s; }
-.profile-menu-button:nth-child(5) { animation-delay: 0.2s; }
-.profile-menu-button:nth-child(6) { animation-delay: 0.25s; }
-.profile-menu-button:nth-child(n+7) { animation-delay: 0.3s; }
-@media (prefers-reduced-motion: reduce) {
-  .profile-menu-button { transition: none; animation: none; }
-  .profile-menu-button:active { transform: none; }
-}
-.profile-menu-button::after {
-  content: "";
-  position: absolute;
-  right: 18px;
-  top: 50%;
-  width: 9px;
-  height: 9px;
-  border-right: 2px solid var(--muted);
-  border-bottom: 2px solid var(--muted);
-  transform: translateY(-50%) rotate(-45deg);
-}
-
-/* ---------- プロフィール：項目の全画面表示 ---------- */
-/* SSページのビューアと同じ考え方で、画面全体に固定表示する。
-   下部タブバー（z-index 950）より上に出して画面いっぱいに使う */
-body.profile-open { overflow: hidden; }
-.profile-section[hidden] { display: none; }
-.profile-section.open {
-  display: flex;
-  position: fixed;
-  inset: 0;
-  z-index: 1000;
-  background: var(--bg);
-  flex-direction: column;
-  /* カードは文字の分量だけの高さにして、画面全体をスクロールする */
-  overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
-  /* 上に呼吸を作る（2026-12-13 ゆらちゃん「上にぎゅっとなってる」） */
-  padding: calc(30px + env(safe-area-inset-top)) 16px calc(14px + env(safe-area-inset-bottom));
-}
-.profile-viewer-head {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 4px;
-  flex: 0 0 auto;
-  margin-bottom: 18px;
-  padding: 0 4px;
-}
-/* タイトルの上の小さい英字ラベル（他ページの見出しと揃える） */
-.profile-viewer-head::before {
-  content: "PROFILE";
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.18em;
-  color: var(--dawn-pink);
-}
-.profile-viewer-head .back-button {
-  margin-bottom: 0;
-  flex: 0 0 auto;
-}
-/* もどるボタンはカードの下、一番下に置く（2026-12-13 ゆらちゃん案）。
-   JS でセクションの末尾へ移動する */
-.profile-section.open .profile-back {
-  align-self: center;
-  min-width: 180px;
-  margin: 22px 0 10px;
-  box-shadow: 0 6px 20px rgba(61, 61, 61, 0.12);
-}
-@media (prefers-reduced-motion: reduce) {
-  .profile-section.open .profile-back { animation: none; }
-}
-.profile-viewer-title {
-  font-size: 1.4rem;
-  font-weight: 700;
-  line-height: 1.4;
-  margin: 0;
-}
-.profile-viewer-body {
-  /* カードは画面いっぱいではなく、文字の分量だけの高さにする */
-  flex: 0 0 auto;
-  background: rgba(255, 255, 255, 0.88);
-  border-radius: 18px;
-  box-shadow:
-    0 2px 6px rgba(90, 70, 60, 0.04),
-    0 14px 38px rgba(90, 70, 60, 0.07);
-  padding: 20px 16px 24px;
-}
-/* 全画面表示を開いたとき、中身がふわっと出てくる。
-   hidden が外れて表示に切り替わるタイミングでアニメーションが始まり、
-   閉じて開き直すたびに再生される。見出し→本文の順に少しずらす */
-.profile-section.open .profile-viewer-head {
-  /* transform を使う rise-in だと、中のもどるボタン（fixed）の基準が
-     一瞬ヘッダーになって上に映るため、透明度だけのアニメーションにする */
-  animation: fade-in 0.5s ease-out backwards;
-}
-@keyframes fade-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-.profile-section.open .profile-viewer-body {
-  animation: rise-in 0.5s ease-out 0.05s backwards;
-}
-@media (prefers-reduced-motion: reduce) {
-  .profile-section.open .profile-viewer-head,
-  .profile-section.open .profile-viewer-body {
-    animation: none;
-  }
-}
-
-/* ---------- ふたりを例えるなら：カード形式 ---------- */
-/* 1項目ずつ白いカードにして並べる。細い区切り線だけだと
-   背景に溶けて見えにくいため（2026-12-08 ゆらちゃん報告）、
-   サイト共通のカードと同じ白＋柔らかい影で区切る。
-   このセクション専用の見せ方で、他のセクションの表には影響しない */
-.metaphor-list {
-  margin: 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-}
-/* 7項目で最後の1つだけ余るため、「温度」は横幅いっぱいにして締める */
-.metaphor-item:last-child {
-  grid-column: 1 / -1;
-}
-.metaphor-item {
-  background: rgba(255, 255, 255, 0.85);
-  border-radius: var(--radius);
-  box-shadow:
-    0 2px 6px rgba(90, 70, 60, 0.04),
-    0 14px 38px rgba(90, 70, 60, 0.07);
-  padding: 14px 18px 16px;
-}
-.metaphor-label {
-  font-family: var(--font-note);
-  font-size: 0.8rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  /* 項目側をドーンピンク系に（サイトの「ピンク＝ラベル」の決まりに合わせる）。
-     元の #e3b3ab は文字には淡すぎるため、読める濃さに落とした同系色 */
-  color: #bd7f6f;
-  line-height: 1.5;
-  margin-bottom: 3px;
-}
-.metaphor-value {
-  margin: 0;
-  font-size: 1rem;
-  font-weight: 700;
-  line-height: 1.6;
-  color: var(--text);
-}
-
-/* ---------- イメージソングと歌詞 ---------- */
-/* 曲名が改行されないよう、項目列を広めにして折り返しを止める */
-.song-table thead th.col-item { width: 26%; }
-.song-table thead th.col-jack,
-.song-table thead th.col-amelia { width: 37%; }
-.song-table tbody th { white-space: nowrap; }
-.song-lyrics { line-height: 1.95; }
-.song-title {
-  display: inline-block;
-  font-weight: 700;
-  color: #bd7f6f;
-  margin-bottom: 6px;
-}
-.song-pair {
-  margin-top: 26px;
-  text-align: center;
-}
-.song-pair-mark {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  margin: 0 0 18px;
-  font-size: 1.5rem;
-  color: #bd7f6f;
-}
-.song-pair-mark::before,
-.song-pair-mark::after {
-  content: "";
-  flex: 1;
-  border-top: 2px dotted var(--dawn-pink);
-}
-.song-pair-lyrics { margin: 0; }
-.song-pair-title {
-  margin: 10px 0 0;
-  text-align: right;
-  color: #bd7f6f;
-  font-weight: 700;
-}
-</style>
-<style>
-/* 枠（シェル）の中では内側のタブバーとスピーカーボタンを隠す */
-html.framed .tab-bar { display: none !important; }
-html.framed #bgm-toggle { display: none !important; }
-html.framed main { padding-bottom: 24px !important; }
-</style>
+<link rel="stylesheet" href="style.css?v=28">
 <script>
 if (window.self !== window.top) {
   document.documentElement.classList.add('framed');
@@ -335,21 +96,40 @@ if (window.self !== window.top) {
       <h2 class="profile-viewer-title">ユニーク魔法</h2>
     </div>
     <div class="profile-viewer-body">
-    <table class="compare-table">
-      <thead>
-        <tr><th class="col-item">項目</th><th class="col-jack">ジャック</th><th class="col-amelia">アメリア</th></tr>
-      </thead>
-      <tbody>
-        <tr><th scope="row">魔法名</th><td class="cell-jack" data-label="ジャック">「月夜を破る遠吠え」（アンリイッシュビースト）</td><td class="cell-amelia" data-label="アメリア">「灯りの再演」（トワイライト・リバイバル）</td></tr>
-        <tr><th scope="row">詠唱</th><td class="cell-jack" data-label="ジャック">もっと速く、もっと鋭く、もっと強く</td><td class="cell-amelia" data-label="アメリア">この魔法が、誰かの救いになりますように</td></tr>
-        <tr><th scope="row">発動条件</th><td class="cell-jack" data-label="ジャック">遠吠えを上げることで発動する（？）</td><td class="cell-amelia" data-label="アメリア">髪をおろした状態で、相手の手や肩に触れ、詠唱することで発動する</td></tr>
-        <tr><th scope="row">発動演出</th><td class="cell-jack" data-label="ジャック">白い体毛に覆われた巨大な狼に変身する</td><td class="cell-amelia" data-label="アメリア">詠唱の間、髪が淡い金色に光る</td></tr>
-        <tr><th scope="row">効果</th><td class="cell-jack" data-label="ジャック">五感が敏感になり、特に嗅覚が鋭くなる。時速60～70キロで走れるようになり、その速度を利用すれば10メートルを超えるジャンプもできる</td><td class="cell-amelia" data-label="アメリア">触れた相手の傷を癒す。一般的な怪我までは治すことができるが、重すぎる傷は軽くする程度にとどまる。病気・毒・心の傷は対象外で、自分には使用できない</td></tr>
-        <tr><th scope="row">代償</th><td class="cell-jack" data-label="ジャック">変身している間はずっと魔力を消費し続ける。集中を切らすと不意に変身が解けてしまうことがある。また、鋭くなった嗅覚のせいで、香水のような強い匂いには弱い</td><td class="cell-amelia" data-label="アメリア">治した相手のことを忘れる。名前や関係、思い出だけではなく、相手へ向けていた感情までもが全て消えてしまう。忘れた記憶や感情は出会ってから知った順番通りに戻ってくるが、全てが戻るには、相手と出会ってから経過した時間と同じだけの時間がかかる</td></tr>
-        <tr><th scope="row">発現時期</th><td class="cell-jack" data-label="ジャック">9歳か10歳</td><td class="cell-amelia" data-label="アメリア">―</td></tr>
-        <tr><th scope="row">備考欄</th><td class="cell-jack" data-label="ジャック">走るのは狼姿の方が断然気持ちいい。時速60～70キロで走れるため、同じ時間でも変身している方が遠くに行ける。走る速度を利用すれば10メートルを超えるジャンプもでき、それも気に入っている。あたり一面に雪が積もった銀世界を力いっぱい駆け回るときは、最高の気分である。</td><td class="cell-amelia" data-label="アメリア">この魔法を使えば、救った相手は彼女の中で「誰か」になってしまう。それでも彼女は、その人を忘れてしまうことよりも、その人が痛み続けることの方がずっと耐えられないのだろう。</td></tr>
-      </tbody>
-    </table>
+    <div class="magic-grid">
+      <div class="magic-card">
+        <button type="button" class="magic-head" aria-expanded="false">
+          <span class="magic-who">Jack</span>
+          <span class="magic-name">「月夜を破る遠吠え」</span>
+          <span class="magic-reading">アンリイッシュビースト</span>
+        </button>
+        <div class="magic-detail"><div class="magic-detail-inner"><dl class="magic-rows">
+          <div class="magic-row"><dt>詠唱</dt><dd>もっと速く、もっと鋭く、もっと強く</dd></div>
+          <div class="magic-row"><dt>発動条件</dt><dd>遠吠えを上げることで発動する（？）</dd></div>
+          <div class="magic-row"><dt>発動演出</dt><dd>白い体毛に覆われた巨大な狼に変身する</dd></div>
+          <div class="magic-row"><dt>効果</dt><dd>五感が敏感になり、特に嗅覚が鋭くなる。時速60～70キロで走れるようになり、その速度を利用すれば10メートルを超えるジャンプもできる</dd></div>
+          <div class="magic-row"><dt>代償</dt><dd>変身している間はずっと魔力を消費し続ける。集中を切らすと不意に変身が解けてしまうことがある。また、鋭くなった嗅覚のせいで、香水のような強い匂いには弱い</dd></div>
+          <div class="magic-row"><dt>発現時期</dt><dd>9歳か10歳</dd></div>
+          <div class="magic-row"><dt>備考欄</dt><dd>走るのは狼姿の方が断然気持ちいい。時速60～70キロで走れるため、同じ時間でも変身している方が遠くに行ける。走る速度を利用すれば10メートルを超えるジャンプもでき、それも気に入っている。あたり一面に雪が積もった銀世界を力いっぱい駆け回るときは、最高の気分である。</dd></div>
+        </dl></div></div>
+      </div>
+      <div class="magic-card">
+        <button type="button" class="magic-head" aria-expanded="false">
+          <span class="magic-who">Amelia</span>
+          <span class="magic-name">「灯りの再演」</span>
+          <span class="magic-reading">トワイライト・リバイバル</span>
+        </button>
+        <div class="magic-detail"><div class="magic-detail-inner"><dl class="magic-rows">
+          <div class="magic-row"><dt>詠唱</dt><dd>この魔法が、誰かの救いになりますように</dd></div>
+          <div class="magic-row"><dt>発動条件</dt><dd>髪をおろした状態で、相手の手や肩に触れ、詠唱することで発動する</dd></div>
+          <div class="magic-row"><dt>発動演出</dt><dd>詠唱の間、髪が淡い金色に光る</dd></div>
+          <div class="magic-row"><dt>効果</dt><dd>触れた相手の傷を癒す。一般的な怪我までは治すことができるが、重すぎる傷は軽くする程度にとどまる。病気・毒・心の傷は対象外で、自分には使用できない</dd></div>
+          <div class="magic-row"><dt>代償</dt><dd>治した相手のことを忘れる。名前や関係、思い出だけではなく、相手へ向けていた感情までもが全て消えてしまう。忘れた記憶や感情は出会ってから知った順番通りに戻ってくるが、全てが戻るには、相手と出会ってから経過した時間と同じだけの時間がかかる</dd></div>
+          <div class="magic-row"><dt>発現時期</dt><dd>―</dd></div>
+          <div class="magic-row"><dt>備考欄</dt><dd>この魔法を使えば、救った相手は彼女の中で「誰か」になってしまう。それでも彼女は、その人を忘れてしまうことよりも、その人が痛み続けることの方がずっと耐えられないのだろう。</dd></div>
+        </dl></div></div>
+      </div>
+    </div>
     </div>
   </section>
 
@@ -467,6 +247,16 @@ if (window.self !== window.top) {
       btn.addEventListener('click', closeSections);
     });
 
+
+    // ユニーク魔法：名前だけ表示し、タップで詳細を開く
+    document.querySelectorAll('.magic-head').forEach(function (head) {
+      head.addEventListener('click', function () {
+        var card = head.closest('.magic-card');
+        var open = card.classList.toggle('open');
+        head.setAttribute('aria-expanded', open ? 'true' : 'false');
+      });
+    });
+
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape' && document.body.classList.contains('profile-open')) {
         closeSections();
@@ -475,10 +265,6 @@ if (window.self !== window.top) {
   })();
 </script>
 
-<footer>
-  <svg class="footer-heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" fill="#e3b3ab"/></svg>
-  <p class="site-subtitle">JACK × AMELIA DATABASE</p>
-</footer>
 
 
 <nav class="tab-bar" aria-label="メインナビゲーション">
@@ -710,6 +496,36 @@ if (window.self !== window.top) {
   document.addEventListener('pointerdown', recover);
   if (isOn()) start();
   update();
+})();
+</script>
+
+<script>
+/* 下部タブバーの白いピルを現在地へにゅるっと滑らせる */
+(function () {
+  var inner = document.querySelector('.tab-bar-inner');
+  if (!inner) return;
+  var pill = document.createElement('span');
+  pill.className = 'tab-pill';
+  pill.setAttribute('aria-hidden', 'true');
+  inner.insertBefore(pill, inner.firstChild);
+  var links = inner.querySelectorAll('a');
+  function move(a, animate) {
+    if (!a) return;
+    if (!animate) pill.style.transition = 'none';
+    pill.style.width = a.offsetWidth + 'px';
+    pill.style.transform = 'translateX(' + a.offsetLeft + 'px)';
+    if (!animate) requestAnimationFrame(function(){ pill.style.transition = ''; });
+  }
+  function current() { return inner.querySelector('a.current') || links[0]; }
+  move(current(), false);
+  window.addEventListener('resize', function(){ move(current(), false); });
+  links.forEach(function(a){
+    a.addEventListener('click', function(){
+      links.forEach(function(x){ x.classList.remove('current'); x.removeAttribute('aria-current'); });
+      a.classList.add('current'); a.setAttribute('aria-current','page');
+      move(a, true);
+    });
+  });
 })();
 </script>
 </body>
