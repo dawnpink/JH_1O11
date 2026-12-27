@@ -176,6 +176,25 @@ h4.sub-sub-title {
   margin-bottom: 0;
 }
 
+/* ホームは内容が少ないので、合言葉ゲートと同じく
+   タブバーを除いた画面の少し上寄り中央に置く。
+   単独表示では body の下余白（84px＋safe area）を差し引いて
+   ちょうど1画面に収め、枠内表示ではシェルのタブバー
+   （80px＋safe area）の上までの高さで中央に置く。
+   下余白48pxで光学的な中央（真ん中より少し上）にする */
+main.home-main {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: calc(100dvh - 84px - env(safe-area-inset-bottom));
+  padding-bottom: 48px;
+}
+main.home-main .card { margin-bottom: 0; }
+html.framed main.home-main {
+  min-height: calc(100dvh - 80px - env(safe-area-inset-bottom));
+  padding-bottom: 48px !important;
+}
+
 /* ---------- カード ---------- */
 .card {
   background: var(--card-bg);
