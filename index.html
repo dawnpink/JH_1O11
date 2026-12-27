@@ -15,7 +15,7 @@
 <meta property="og:url" content="https://dawnpink.github.io/JH_1O11/">
 <meta property="og:image" content="https://dawnpink.github.io/JH_1O11/ogp.jpg?v=2">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="style.css?v=34">
+<link rel="stylesheet" href="style.css?v=35">
 </head>
 <body class="shell">
 
@@ -72,10 +72,21 @@
       return;
     }
     document.body.style.overflow = 'hidden';
+    // ゲートが開くまでホームは伏せておき、開くときにふんわり出す
+    document.body.classList.add('gate-pending');
+    var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var fadeMs = reduceMotion ? 0 : 1250;
     function toTop() { window.scrollTo(0, 0); }
+    var closing = false;
     function closeGate() {
-      overlay.style.display = 'none';
-      document.body.style.overflow = '';
+      if (closing) return;
+      closing = true;
+      // オーバーレイは1.2秒かけてふんわり消え、ホームはぼかしが晴れて現れる。
+      // 消えている間もタップは下の画面へ通る（pointer-events: none）
+      overlay.classList.add('gate-leaving');
+      overlay.setAttribute('aria-hidden', 'true');
+      if ('inert' in overlay) overlay.inert = true;
+      document.body.classList.remove('gate-pending');
       toggle.hidden = false;
       if (window.__bgmUpdate) window.__bgmUpdate();
       // iPhoneは入力欄タップ時にキーボード分だけ画面がずれるため、
@@ -84,16 +95,35 @@
       requestAnimationFrame(toTop);
       setTimeout(toTop, 60);
       setTimeout(toTop, 300);
+      setTimeout(function () {
+        overlay.style.display = 'none';
+        document.body.style.overflow = '';
+        // フェード後はぼかし指定を外して、通常表示に戻す
+        var frame = document.getElementById('frame');
+        if (frame) {
+          frame.style.transition = 'none';
+          frame.style.filter = 'none';
+          requestAnimationFrame(function () { frame.style.transition = ''; });
+        }
+        toTop();
+      }, fadeMs);
     }
+    var opening = false;
     function tryOpen() {
+      if (opening) return;
       var input = document.getElementById('gate-input');
       var value = input.value;
       if (value === PASSWORD) {
+        opening = true;
         sessionStorage.setItem('gate-open', '1');
         input.blur();
-        // パスワードが合ったら、BGMのオン／オフ選択画面に切り替える
-        document.getElementById('pass-box').hidden = true;
+        // パスワードが合ったら、BGMのオン／オフ選択画面へふんわり切り替える
+        var passBox = document.getElementById('pass-box');
+        passBox.classList.add('gate-box-leaving');
+        passBox.setAttribute('aria-hidden', 'true');
+        if ('inert' in passBox) passBox.inert = true;
         document.getElementById('bgm-box').hidden = false;
+        setTimeout(function () { passBox.hidden = true; }, fadeMs);
         toTop();
       } else {
         document.getElementById('gate-error').textContent = 'Passwordがちがうみたいです';
