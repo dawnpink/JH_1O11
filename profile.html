@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
 <meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
 <title>プロフィール | JMデータベース</title>
-<link rel="stylesheet" href="style.css?v=31">
+<link rel="stylesheet" href="style.css?v=32">
 <script>
 if (window.self !== window.top) {
   document.documentElement.classList.add('framed');
@@ -98,36 +98,50 @@ if (window.self !== window.top) {
     <div class="profile-viewer-body">
     <div class="magic-grid">
       <div class="magic-card">
-        <button type="button" class="magic-head" aria-expanded="false">
+        <button type="button" class="magic-head" aria-expanded="false" aria-controls="magic-jack-stage1">
           <span class="magic-who">Jack</span>
           <span class="magic-name">「月夜を破る遠吠え」</span>
           <span class="magic-reading">アンリイッシュビースト</span>
         </button>
-        <div class="magic-detail"><div class="magic-detail-inner"><dl class="magic-rows">
-          <div class="magic-row"><dt>詠唱</dt><dd>もっと速く、もっと鋭く、もっと強く</dd></div>
-          <div class="magic-row"><dt>発動条件</dt><dd>遠吠えを上げることで発動する（？）</dd></div>
-          <div class="magic-row"><dt>発動演出</dt><dd>白い体毛に覆われた巨大な狼に変身する</dd></div>
-          <div class="magic-row"><dt>効果</dt><dd>五感が敏感になり、特に嗅覚が鋭くなる。時速60～70キロで走れるようになり、その速度を利用すれば10メートルを超えるジャンプもできる</dd></div>
-          <div class="magic-row"><dt>代償</dt><dd>変身している間はずっと魔力を消費し続ける。集中を切らすと不意に変身が解けてしまうことがある。また、鋭くなった嗅覚のせいで、香水のような強い匂いには弱い</dd></div>
-          <div class="magic-row"><dt>発現時期</dt><dd>9歳か10歳</dd></div>
-          <div class="magic-row"><dt>備考欄</dt><dd>走るのは狼姿の方が断然気持ちいい。時速60～70キロで走れるため、同じ時間でも変身している方が遠くに行ける。走る速度を利用すれば10メートルを超えるジャンプもでき、それも気に入っている。あたり一面に雪が積もった銀世界を力いっぱい駆け回るときは、最高の気分である。</dd></div>
-        </dl></div></div>
+        <div class="magic-detail" id="magic-jack-stage1"><div class="magic-detail-inner">
+          <dl class="magic-rows magic-rows-stage1">
+            <div class="magic-row"><dt>詠唱</dt><dd>もっと速く、もっと鋭く、もっと強く</dd></div>
+            <div class="magic-row"><dt>効果</dt><dd>五感が敏感になり、特に嗅覚が鋭くなる。時速60～70キロで走れるようになり、その速度を利用すれば10メートルを超えるジャンプもできる</dd></div>
+          </dl>
+          <div class="magic-more" id="magic-jack-stage2"><div class="magic-detail-inner">
+            <dl class="magic-rows magic-rows-stage2">
+              <div class="magic-row"><dt>発動条件</dt><dd>遠吠えを上げることで発動する（？）</dd></div>
+              <div class="magic-row"><dt>発動演出</dt><dd>白い体毛に覆われた巨大な狼に変身する</dd></div>
+              <div class="magic-row"><dt>代償</dt><dd>変身している間はずっと魔力を消費し続ける。集中を切らすと不意に変身が解けてしまうことがある。また、鋭くなった嗅覚のせいで、香水のような強い匂いには弱い</dd></div>
+              <div class="magic-row"><dt>発現時期</dt><dd>9歳か10歳</dd></div>
+              <div class="magic-row"><dt>備考欄</dt><dd>走るのは狼姿の方が断然気持ちいい。時速60～70キロで走れるため、同じ時間でも変身している方が遠くに行ける。走る速度を利用すれば10メートルを超えるジャンプもでき、それも気に入っている。あたり一面に雪が積もった銀世界を力いっぱい駆け回るときは、最高の気分である。</dd></div>
+            </dl>
+          </div></div>
+          <button type="button" class="magic-more-button" aria-expanded="false" aria-controls="magic-jack-stage2">詳細を見る</button>
+        </div></div>
       </div>
       <div class="magic-card">
-        <button type="button" class="magic-head" aria-expanded="false">
+        <button type="button" class="magic-head" aria-expanded="false" aria-controls="magic-amelia-stage1">
           <span class="magic-who">Amelia</span>
           <span class="magic-name">「灯りの再演」</span>
           <span class="magic-reading">トワイライト・リバイバル</span>
         </button>
-        <div class="magic-detail"><div class="magic-detail-inner"><dl class="magic-rows">
-          <div class="magic-row"><dt>詠唱</dt><dd>この魔法が、誰かの救いになりますように</dd></div>
-          <div class="magic-row"><dt>発動条件</dt><dd>髪をおろした状態で、相手の手や肩に触れ、詠唱することで発動する</dd></div>
-          <div class="magic-row"><dt>発動演出</dt><dd>詠唱の間、髪が淡い金色に光る</dd></div>
-          <div class="magic-row"><dt>効果</dt><dd>触れた相手の傷を癒す。一般的な怪我までは治すことができるが、重すぎる傷は軽くする程度にとどまる。病気・毒・心の傷は対象外で、自分には使用できない</dd></div>
-          <div class="magic-row"><dt>代償</dt><dd>治した相手のことを忘れる。名前や関係、思い出だけではなく、相手へ向けていた感情までもが全て消えてしまう。忘れた記憶や感情は出会ってから知った順番通りに戻ってくるが、全てが戻るには、相手と出会ってから経過した時間と同じだけの時間がかかる</dd></div>
-          <div class="magic-row"><dt>発現時期</dt><dd>―</dd></div>
-          <div class="magic-row"><dt>備考欄</dt><dd>この魔法を使えば、救った相手は彼女の中で「誰か」になってしまう。それでも彼女は、その人を忘れてしまうことよりも、その人が痛み続けることの方がずっと耐えられないのだろう。</dd></div>
-        </dl></div></div>
+        <div class="magic-detail" id="magic-amelia-stage1"><div class="magic-detail-inner">
+          <dl class="magic-rows magic-rows-stage1">
+            <div class="magic-row"><dt>詠唱</dt><dd>この魔法が、誰かの救いになりますように</dd></div>
+            <div class="magic-row"><dt>効果</dt><dd>触れた相手の傷を癒す。一般的な怪我までは治すことができるが、重すぎる傷は軽くする程度にとどまる。病気・毒・心の傷は対象外で、自分には使用できない</dd></div>
+          </dl>
+          <div class="magic-more" id="magic-amelia-stage2"><div class="magic-detail-inner">
+            <dl class="magic-rows magic-rows-stage2">
+              <div class="magic-row"><dt>発動条件</dt><dd>髪をおろした状態で、相手の手や肩に触れ、詠唱することで発動する</dd></div>
+              <div class="magic-row"><dt>発動演出</dt><dd>詠唱の間、髪が淡い金色に光る</dd></div>
+              <div class="magic-row"><dt>代償</dt><dd>治した相手のことを忘れる。名前や関係、思い出だけではなく、相手へ向けていた感情までもが全て消えてしまう。忘れた記憶や感情は出会ってから知った順番通りに戻ってくるが、全てが戻るには、相手と出会ってから経過した時間と同じだけの時間がかかる</dd></div>
+              <div class="magic-row"><dt>発現時期</dt><dd>―</dd></div>
+              <div class="magic-row"><dt>備考欄</dt><dd>この魔法を使えば、救った相手は彼女の中で「誰か」になってしまう。それでも彼女は、その人を忘れてしまうことよりも、その人が痛み続けることの方がずっと耐えられないのだろう。</dd></div>
+            </dl>
+          </div></div>
+          <button type="button" class="magic-more-button" aria-expanded="false" aria-controls="magic-amelia-stage2">詳細を見る</button>
+        </div></div>
       </div>
     </div>
     </div>
@@ -248,12 +262,23 @@ if (window.self !== window.top) {
     });
 
 
-    // ユニーク魔法：名前だけ表示し、タップで詳細を開く
-    document.querySelectorAll('.magic-head').forEach(function (head) {
+    // ユニーク魔法：名前→詠唱・効果→詳細、の2段階で開く
+    document.querySelectorAll('.magic-card').forEach(function (card) {
+      var head = card.querySelector('.magic-head');
+      var moreButton = card.querySelector('.magic-more-button');
       head.addEventListener('click', function () {
-        var card = head.closest('.magic-card');
         var open = card.classList.toggle('open');
         head.setAttribute('aria-expanded', open ? 'true' : 'false');
+        if (!open) {
+          card.classList.remove('open-more');
+          moreButton.setAttribute('aria-expanded', 'false');
+          moreButton.textContent = '詳細を見る';
+        }
+      });
+      moreButton.addEventListener('click', function () {
+        var openMore = card.classList.toggle('open-more');
+        moreButton.setAttribute('aria-expanded', openMore ? 'true' : 'false');
+        moreButton.textContent = openMore ? '閉じる' : '詳細を見る';
       });
     });
 
