@@ -15,7 +15,7 @@
 <meta property="og:url" content="https://dawnpink.github.io/JH_1O11/">
 <meta property="og:image" content="https://dawnpink.github.io/JH_1O11/ogp.jpg?v=2">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="style.css?v=36">
+<link rel="stylesheet" href="style.css?v=37">
 </head>
 <body class="shell">
 
@@ -385,47 +385,88 @@ window.addEventListener('message', function (e) {
 });
 </script>
 <script>
-// 試作シェル：タブを押してもページ自体は移動せず、枠の中身だけ入れ替える
+/* シェル：タブで枠の中身だけ入れ替える。
+   入口（読み込み・ブラウザ復元）では必ずホームから始める。
+   Safari等は再読み込み時にiframeだけ前回のページ（例：プロフィール）へ
+   復元することがあり、src属性はhome.htmlのまま中身だけ違う状態になるため、
+   実際の表示URLを見て判定・同期する。 */
 (function () {
   var frame = document.getElementById('frame');
-  var links = document.querySelectorAll('.tab-bar a[data-page]');
-  links.forEach(function (a) {
-    a.addEventListener('click', function (ev) {
-      ev.preventDefault();
-      if (frame.getAttribute('src') !== a.dataset.page) frame.src = a.dataset.page;
-      links.forEach(function (x) { x.classList.toggle('current', x === a); });
-    });
-  });
-})();
-</script>
-
-<script>
-/* 下部タブバーの白いピルを現在地へにゅるっと滑らせる */
-(function () {
   var inner = document.querySelector('.tab-bar-inner');
-  if (!inner) return;
+  if (!frame || !inner) return;
+  var links = Array.prototype.slice.call(inner.querySelectorAll('a[data-page]'));
   var pill = document.createElement('span');
   pill.className = 'tab-pill';
   pill.setAttribute('aria-hidden', 'true');
   inner.insertBefore(pill, inner.firstChild);
-  var links = inner.querySelectorAll('a');
-  function move(a, animate) {
+
+  function movePill(a, animate) {
     if (!a) return;
     if (!animate) pill.style.transition = 'none';
     pill.style.width = a.offsetWidth + 'px';
     pill.style.transform = 'translateX(' + a.offsetLeft + 'px)';
-    if (!animate) requestAnimationFrame(function(){ pill.style.transition = ''; });
+    if (!animate) requestAnimationFrame(function () { pill.style.transition = ''; });
   }
-  function current() { return inner.querySelector('a.current') || links[0]; }
-  move(current(), false);
-  window.addEventListener('resize', function(){ move(current(), false); });
-  links.forEach(function(a){
-    a.addEventListener('click', function(){
-      links.forEach(function(x){ x.classList.remove('current'); x.removeAttribute('aria-current'); });
-      a.classList.add('current'); a.setAttribute('aria-current','page');
-      move(a, true);
+  function select(page, animate) {
+    var target = null;
+    links.forEach(function (a) {
+      var on = a.dataset.page === page;
+      a.classList.toggle('current', on);
+      if (on) { a.setAttribute('aria-current', 'page'); target = a; }
+      else a.removeAttribute('aria-current');
+    });
+    movePill(target || links[0], animate);
+  }
+  function actualPage() {
+    try {
+      var path = frame.contentWindow.location.pathname;
+      var name = path.substring(path.lastIndexOf('/') + 1);
+      return name || null;
+    } catch (e) { return null; }
+  }
+  function navigate(page) {
+    // replaceで履歴を増やさない（戻る／復元で前タブへ戻らないように）
+    try { frame.contentWindow.location.replace(page); }
+    catch (e) { frame.src = page; }
+  }
+  // 入口ではホーム固定。iframeの読み込み完了前なら load 時に再判定する
+  var expectHome = true;
+  function resetHome() {
+    expectHome = true;
+    select('home.html', false);
+    var actual = actualPage();
+    if (actual && actual !== 'home.html') navigate('home.html');
+    else if (!actual) frame.src = 'home.html';
+  }
+  frame.addEventListener('load', function () {
+    var actual = actualPage();
+    if (!actual) return;
+    if (expectHome) {
+      if (actual !== 'home.html') { navigate('home.html'); return; }
+      expectHome = false;
+      select('home.html', false);
+    } else {
+      // 枠内リンク等で移動した場合もタブ表示を実ページに合わせる
+      select(actual, true);
+    }
+  });
+  links.forEach(function (a) {
+    a.addEventListener('click', function (ev) {
+      ev.preventDefault();
+      expectHome = false;
+      // src属性ではなく実際の表示ページと比べる（復元時の食い違い対策）
+      if (actualPage() !== a.dataset.page) navigate(a.dataset.page);
+      select(a.dataset.page, true);
     });
   });
+  window.addEventListener('resize', function () {
+    movePill(inner.querySelector('a.current') || links[0], false);
+  });
+  // bfcache等からの復元でもホームへ戻す
+  window.addEventListener('pageshow', function (e) {
+    if (e.persisted) resetHome();
+  });
+  resetHome();
 })();
 </script>
 </body>
