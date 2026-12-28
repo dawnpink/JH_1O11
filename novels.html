@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
 <meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
 <title>SS | JMデータベース</title>
-<link rel="stylesheet" href="style.css?v=43">
+<link rel="stylesheet" href="style.css?v=44">
 <script>
 if (window.self !== window.top) {
   document.documentElement.classList.add('framed');
@@ -39,14 +39,22 @@ if (window.self !== window.top) {
         <p id="viewer-meta"></p>
       </div>
     </div>
-    <div class="ss-stage-wrap">
-      <div id="ss-stage" role="img" aria-label="SSのページ画像"></div>
-      <div class="ss-shield" id="ss-shield"></div>
+    <div class="ss-stage-wrap" id="ss-stage-wrap">
+      <div class="ss-scroll" id="ss-scroll">
+        <div class="ss-scroll-inner">
+          <div class="ss-canvas" id="ss-canvas">
+            <div id="ss-stage" role="img" aria-label="SSのページ画像"></div>
+            <div class="ss-shield" id="ss-shield"></div>
+          </div>
+        </div>
+      </div>
       <button class="page-side-btn prev" id="page-prev" type="button" aria-label="前のページ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="14.5 5.5 8 12 14.5 18.5"/></svg></button>
       <button class="page-side-btn next" id="page-next" type="button" aria-label="次のページ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9.5 5.5 16 12 9.5 18.5"/></svg></button>
     </div>
     <div class="pager" id="pager">
       <span id="page-indicator">1 / 1</span>
+      <button class="zoom-toggle" id="zoom-toggle" type="button" aria-pressed="false">拡大</button>
+      <span class="zoom-hint">2回タップでも拡大できます</span>
     </div>
   </div>
 </main>
@@ -218,6 +226,10 @@ SSデータここまで
   var viewerEl = document.getElementById('novel-viewer');
   var stageEl = document.getElementById('ss-stage');
   var shieldEl = document.getElementById('ss-shield');
+  var stageWrapEl = document.getElementById('ss-stage-wrap');
+  var scrollEl = document.getElementById('ss-scroll');
+  var canvasEl = document.getElementById('ss-canvas');
+  var zoomBtn = document.getElementById('zoom-toggle');
   var prevBtn = document.getElementById('page-prev');
   var nextBtn = document.getElementById('page-next');
   var indicatorEl = document.getElementById('page-indicator');
@@ -386,24 +398,99 @@ SSデータここまで
     return currentNovel && currentNovel.pages ? currentNovel.pages.length : 0;
   }
 
-  /* ページ p を表示する。前後のページは先読みして切り替えをなめらかにする */
+  /* ---------- 拡大（1倍／2倍） ----------
+     画像は常に本文幅いっぱい（左右16px余白）に表示し、
+     縦に長いページはビューア内を縦スクロールして読む。
+     拡大すると幅2倍になり、縦横スクロール（パン）で読める */
+  var zoomed = false;
+  var pageRatios = {}; /* 画像ごとの縦横比（幅/高さ）を覚えておく */
+  var pendingScroll = null;
+
+  function applyPendingScroll() {
+    if (!pendingScroll) return;
+    scrollEl.scrollLeft = pendingScroll.x;
+    scrollEl.scrollTop = pendingScroll.y;
+  }
+  canvasEl.addEventListener('transitionend', function (e) {
+    if (e.propertyName === 'width') { applyPendingScroll(); pendingScroll = null; }
+  });
+
+  /* focusRatio: 拡大の中心にしたい画像内の位置（0〜1）。
+     省略時は今見えている範囲の中心を保つ */
+  function setZoom(on, focusRatio) {
+    if (zoomed === on) return;
+    var viewW = scrollEl.clientWidth;
+    var viewH = scrollEl.clientHeight;
+    var oldW = canvasEl.offsetWidth || viewW;
+    var oldH = canvasEl.offsetHeight || viewH;
+    var rx = focusRatio ? focusRatio.x
+      : (oldW ? (scrollEl.scrollLeft + viewW / 2) / oldW : 0.5);
+    var ry = focusRatio ? focusRatio.y
+      : (oldH ? (scrollEl.scrollTop + viewH / 2) / oldH : 0);
+    zoomed = on;
+    stageWrapEl.classList.toggle('zoomed', on);
+    zoomBtn.textContent = on ? '縮小' : '拡大';
+    zoomBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    var newW = viewW * (on ? 2 : 1);
+    var newH = oldW ? oldH * (newW / oldW) : viewH;
+    pendingScroll = {
+      x: Math.max(0, rx * newW - viewW / 2),
+      y: Math.max(0, ry * newH - viewH / 2)
+    };
+    /* 幅のアニメーション中もできるだけ中心を保ち、終わったら正確に合わせる */
+    requestAnimationFrame(applyPendingScroll);
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      requestAnimationFrame(function () { applyPendingScroll(); pendingScroll = null; });
+    } else {
+      setTimeout(function () { applyPendingScroll(); pendingScroll = null; }, 500);
+    }
+  }
+  function resetZoom() {
+    zoomed = false;
+    stageWrapEl.classList.remove('zoomed');
+    zoomBtn.textContent = '拡大';
+    zoomBtn.setAttribute('aria-pressed', 'false');
+    pendingScroll = null;
+    scrollEl.scrollLeft = 0;
+    scrollEl.scrollTop = 0;
+  }
+  zoomBtn.addEventListener('click', function () { setZoom(!zoomed); });
+
+  /* ページ p を表示する。前後のページは先読みして切り替えをなめらかにする。
+     画像の縦横比に合わせてキャンバスの高さを決めるので、
+     高さに引っ張られて画像が小さくなることはない */
   function showPage(p) {
     var total = totalPages();
     if (total === 0) return;
     if (p < 0) p = 0;
     if (p > total - 1) p = total - 1;
     currentPage = p;
-    stageEl.style.backgroundImage = 'url("' + currentNovel.pages[p] + '")';
+    resetZoom();
+    var src = currentNovel.pages[p];
+    stageEl.style.backgroundImage = 'url("' + src + '")';
+    if (pageRatios[src]) {
+      canvasEl.style.aspectRatio = String(pageRatios[src]);
+    } else {
+      canvasEl.style.aspectRatio = ''; /* 既定（縦長ページの比率）で先に表示 */
+    }
     stageEl.setAttribute('aria-label',
       currentNovel.title + '（' + (p + 1) + 'ページ目）');
     indicatorEl.textContent = (p + 1) + ' / ' + total;
     prevBtn.disabled = (p <= 0);
     nextBtn.disabled = (p >= total - 1);
-    [p - 1, p + 1].forEach(function (q) {
-      if (q >= 0 && q < total) {
-        var img = new Image();
-        img.src = currentNovel.pages[q];
-      }
+    [p - 1, p, p + 1].forEach(function (q) {
+      if (q < 0 || q >= total) return;
+      var qsrc = currentNovel.pages[q];
+      var img = new Image();
+      img.onload = function () {
+        if (img.naturalWidth && img.naturalHeight) {
+          pageRatios[qsrc] = img.naturalWidth + ' / ' + img.naturalHeight;
+          if (q === currentPage) {
+            canvasEl.style.aspectRatio = String(pageRatios[qsrc]);
+          }
+        }
+      };
+      img.src = qsrc;
     });
   }
 
@@ -413,11 +500,33 @@ SSデータここまで
   nextBtn.addEventListener('click', goNext);
   prevBtn.addEventListener('click', goPrev);
 
-  /* 画像タップ：右側＝次ページ、左側＝前ページ */
+  /* 画像タップ：右側＝次ページ、左側＝前ページ。
+     ただし2回タップは拡大／縮小に使うため、1回目のページ送りは
+     少しだけ待って、2回目が来たら取り消す。
+     ドラッグ（スクロール）した場合はクリック自体が発生しないので、
+     パン操作でページが送られることはない */
+  var pendingTapTimer = null;
+  function cancelPendingTap() {
+    if (pendingTapTimer) { clearTimeout(pendingTapTimer); pendingTapTimer = null; }
+  }
   shieldEl.addEventListener('click', function (e) {
     var rect = shieldEl.getBoundingClientRect();
     var ratio = (e.clientX - rect.left) / rect.width;
-    if (ratio >= 0.5) goNext(); else goPrev();
+    cancelPendingTap();
+    pendingTapTimer = setTimeout(function () {
+      pendingTapTimer = null;
+      if (ratio >= 0.5) goNext(); else goPrev();
+    }, 280);
+  });
+
+  /* マウスのダブルクリックでも拡大／縮小できる */
+  shieldEl.addEventListener('dblclick', function (e) {
+    cancelPendingTap();
+    var rect = shieldEl.getBoundingClientRect();
+    setZoom(!zoomed, {
+      x: (e.clientX - rect.left) / rect.width,
+      y: (e.clientY - rect.top) / rect.height
+    });
   });
 
   /* ダブルタップズーム抑止（ビューア内のみ）：
@@ -430,10 +539,20 @@ SSデータここまで
     var isDoubleTap = (now - lastViewerTouchEnd) <= 350;
     lastViewerTouchEnd = now;
     if (!isDoubleTap) return;
-    e.preventDefault(); /* ズーム（と通常クリック生成）を止める */
+    e.preventDefault(); /* ブラウザのズーム（と通常クリック生成）を止める */
     var t = e.target;
     if (!t || t.disabled) return;
     var touch = e.changedTouches && e.changedTouches[0];
+    if (t === shieldEl) {
+      /* 画像の2回タップは拡大／縮小。1回目のページ送りは取り消す */
+      cancelPendingTap();
+      var rect = shieldEl.getBoundingClientRect();
+      setZoom(!zoomed, touch ? {
+        x: (touch.clientX - rect.left) / rect.width,
+        y: (touch.clientY - rect.top) / rect.height
+      } : null);
+      return;
+    }
     t.dispatchEvent(new MouseEvent('click', {
       bubbles: true,
       cancelable: true,
@@ -483,6 +602,8 @@ SSデータここまで
   }
 
   document.getElementById('back-button').addEventListener('click', function () {
+    cancelPendingTap();
+    resetZoom();
     viewerEl.classList.remove('open');
     notifyOverlay(false);
     document.body.classList.remove('viewer-open');
