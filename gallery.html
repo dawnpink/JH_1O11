@@ -9,7 +9,7 @@
 <title>ギャラリー | JMデータベース</title>
 <!-- ?v= はキャッシュ対策：古い style.css がブラウザに残っていて
      レイアウトが崩れるのを防ぐため、CSSを更新したら数字を上げる -->
-<link rel="stylesheet" href="style.css?v=39">
+<link rel="stylesheet" href="style.css?v=40">
 <script>
 if (window.self !== window.top) {
   document.documentElement.classList.add('framed');
@@ -136,6 +136,7 @@ if (window.self !== window.top) {
 
     function render(category) {
       currentList = ITEMS.filter(function (it) { return it.category === category; });
+      if (lazyObserver && lazyObserver.disconnect) lazyObserver.disconnect();
       grid.innerHTML = '';
       emptyNote.hidden = currentList.length > 0;
       currentList.forEach(function (it, i) {
@@ -169,7 +170,13 @@ if (window.self !== window.top) {
         cap.textContent = it.caption;
         fig.appendChild(thumb);
         fig.appendChild(cap);
+        fig.tabIndex = 0;
+        fig.setAttribute('role', 'button');
+        fig.setAttribute('aria-label', it.caption + 'を拡大表示');
         fig.addEventListener('click', function () { show(i); });
+        fig.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); show(i); }
+        });
         grid.appendChild(fig);
         lazyObserver.observe(thumb);
       });
@@ -206,8 +213,10 @@ if (window.self !== window.top) {
       stage.style.backgroundImage = 'url("' + currentSrc + '")';
       // ステージ方式：表示ボックスはステージいっぱいの固定サイズ。
       // 画像の縦横比によらず大きさは変えず、contain で中央に収める
-      stage.style.width = 'min(92vw, 900px)';
-      stage.style.height = '100%';
+      /* 高さはCSS側で決める。ここで height:100% を付けると
+         親(.lightbox-img-wrap)の高さが auto のため画像が潰れて見えなくなる */
+      stage.style.width = '';
+      stage.style.height = '';
       stage.style.aspectRatio = 'auto';
       stage.style.backgroundSize = 'contain';
       stage.style.backgroundPosition = 'center';
@@ -219,6 +228,7 @@ if (window.self !== window.top) {
         ? capText + '（' + (currentImg + 1) + ' / ' + imgs.length + '）'
         : capText;
       lightbox.classList.add('open');
+      document.body.classList.add('lightbox-open');
       notifyOverlay(true);
     }
     // 前／次：セット内ではセットの画像を切り替え、端では前後のアイテムへ移る
@@ -231,7 +241,11 @@ if (window.self !== window.top) {
       var tImgs = itemImages(currentList[target]);
       show(target, d > 0 ? 0 : tImgs.length - 1);
     }
-    function hide() { lightbox.classList.remove('open'); notifyOverlay(false); }
+    function hide() {
+      lightbox.classList.remove('open');
+      document.body.classList.remove('lightbox-open');
+      notifyOverlay(false);
+    }
 
     var tabs = document.querySelectorAll('.gallery-tab');
     /* 分類タブの白いピルをにゅるっと滑らせる */
@@ -243,14 +257,26 @@ if (window.self !== window.top) {
       pill.style.transform = 'translateX(' + tab.offsetLeft + 'px)';
       if (!animate) requestAnimationFrame(function(){ pill.style.transition = ''; });
     }
+    tabs.forEach(function (t) {
+      t.setAttribute('aria-selected', t.classList.contains('current') ? 'true' : 'false');
+    });
     movePill(document.querySelector('.gallery-tab.current'), false);
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(function () {
+        movePill(document.querySelector('.gallery-tab.current'), false);
+      });
+    }
     window.addEventListener('resize', function(){
       movePill(document.querySelector('.gallery-tab.current'), false);
     });
     tabs.forEach(function (tab) {
       tab.addEventListener('click', function () {
-        tabs.forEach(function (t) { t.classList.remove('current'); });
+        tabs.forEach(function (t) {
+          t.classList.remove('current');
+          t.setAttribute('aria-selected', 'false');
+        });
         tab.classList.add('current');
+        tab.setAttribute('aria-selected', 'true');
         movePill(tab, true);
         hide();
         render(tab.getAttribute('data-category'));
@@ -297,7 +323,7 @@ if (window.self !== window.top) {
       var x = e.clientX / window.innerWidth;
       if (x < 0.35) step(-1);
       else if (x > 0.65) step(1);
-      else if (e.target === lightbox) hide();
+      else hide();
     });
     document.addEventListener('keydown', function (e) {
       if (!lightbox.classList.contains('open')) return;

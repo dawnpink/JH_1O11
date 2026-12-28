@@ -15,7 +15,7 @@
 <meta property="og:url" content="https://dawnpink.github.io/JH_1O11/">
 <meta property="og:image" content="https://dawnpink.github.io/JH_1O11/ogp.jpg?v=2">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="style.css?v=39">
+<link rel="stylesheet" href="style.css?v=40">
 </head>
 <body class="shell">
 
@@ -112,7 +112,7 @@
     function tryOpen() {
       if (opening) return;
       var input = document.getElementById('gate-input');
-      var value = input.value;
+      var value = input.value.trim();
       if (value === PASSWORD) {
         opening = true;
         sessionStorage.setItem('gate-open', '1');

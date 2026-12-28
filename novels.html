@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
 <meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
 <title>SS | JMデータベース</title>
-<link rel="stylesheet" href="style.css?v=39">
+<link rel="stylesheet" href="style.css?v=40">
 <script>
 if (window.self !== window.top) {
   document.documentElement.classList.add('framed');
@@ -436,7 +436,9 @@ SSデータここまで
     }
 
   /* ---------- 開く／戻る ---------- */
+  var listScrollY = 0;
   function openNovel(i) {
+    listScrollY = window.pageYOffset;
     currentNovel = NOVELS[i];
     document.getElementById('viewer-title').textContent = currentNovel.title;
     document.getElementById('viewer-meta').textContent =
@@ -455,7 +457,12 @@ SSデータここまで
     notifyOverlay(false);
     document.body.classList.remove('viewer-open');
     listEl.style.display = '';
-    window.scrollTo(0, 0);
+    window.scrollTo(0, listScrollY);
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && viewerEl.classList.contains('open')) {
+      document.getElementById('back-button').click();
+    }
   });
 })();
 </script>
