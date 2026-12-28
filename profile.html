@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
 <meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
 <title>プロフィール | JMデータベース</title>
-<link rel="stylesheet" href="style.css?v=35">
+<link rel="stylesheet" href="style.css?v=36">
 <script>
 if (window.self !== window.top) {
   document.documentElement.classList.add('framed');
@@ -263,22 +263,58 @@ if (window.self !== window.top) {
 
 
     // ユニーク魔法：名前→詠唱・効果→詳細、の2段階で開く
+    // grid-template-rows のアニメーションは毎フレーム文章全体の
+    // レイアウト再計算が走りiPhoneでカクつくため、実測した高さ(px)を
+    // WAAPIでアニメーションする。中身は opacity/transform のみ。
+    var magicReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function animatePanel(panel, opening, applyClass) {
+      if (panel._anim) { panel._anim.cancel(); panel._anim = null; }
+      if (magicReduced || !panel.animate) { applyClass(); panel.style.height = ''; return; }
+      var from = panel.getBoundingClientRect().height;
+      applyClass();
+      var to = opening ? panel.scrollHeight : 0;
+      panel.classList.add('animating');
+      panel.style.height = from + 'px';
+      void panel.offsetHeight;
+      var anim = panel.animate(
+        [{ height: from + 'px' }, { height: to + 'px' }],
+        { duration: 1100, easing: 'cubic-bezier(.16,1,.3,1)' }
+      );
+      panel._anim = anim;
+      anim.onfinish = anim.oncancel = function () {
+        if (panel._anim !== anim) return;
+        panel._anim = null;
+        panel.classList.remove('animating');
+        panel.style.height = '';
+      };
+    }
     document.querySelectorAll('.magic-card').forEach(function (card) {
       var head = card.querySelector('.magic-head');
       var moreButton = card.querySelector('.magic-more-button');
+      var stage1 = card.querySelector('.magic-detail');
+      var stage2 = card.querySelector('.magic-more');
       head.addEventListener('click', function () {
-        var open = card.classList.toggle('open');
-        head.setAttribute('aria-expanded', open ? 'true' : 'false');
-        if (!open) {
+        var opening = !card.classList.contains('open');
+        head.setAttribute('aria-expanded', opening ? 'true' : 'false');
+        if (!opening) {
+          if (stage2._anim) { stage2._anim.cancel(); stage2._anim = null; }
+          stage2.classList.remove('animating');
+          stage2.style.height = '';
           card.classList.remove('open-more');
           moreButton.setAttribute('aria-expanded', 'false');
           moreButton.textContent = '詳細を見る';
         }
+        animatePanel(stage1, opening, function () {
+          card.classList.toggle('open', opening);
+        });
       });
       moreButton.addEventListener('click', function () {
-        var openMore = card.classList.toggle('open-more');
-        moreButton.setAttribute('aria-expanded', openMore ? 'true' : 'false');
-        moreButton.textContent = openMore ? '閉じる' : '詳細を見る';
+        var opening = !card.classList.contains('open-more');
+        moreButton.setAttribute('aria-expanded', opening ? 'true' : 'false');
+        moreButton.textContent = opening ? '閉じる' : '詳細を見る';
+        animatePanel(stage2, opening, function () {
+          card.classList.toggle('open-more', opening);
+        });
       });
     });
 

@@ -800,13 +800,24 @@ body.profile-open { overflow: hidden; }
   transition: transform 0.9s var(--ease-gentle);
 }
 .magic-card.open .magic-head::after { transform: rotate(225deg); }
-.magic-detail {
-  display: grid;
-  grid-template-rows: 0fr;
-  transition: grid-template-rows 1.1s var(--ease-gentle);
+.magic-detail, .magic-more {
+  height: 0;
+  overflow: hidden;
+  contain: layout paint;
 }
-.magic-card.open .magic-detail { grid-template-rows: 1fr; }
-.magic-detail-inner { overflow: hidden; min-height: 0; }
+.magic-card.open .magic-detail { height: auto; }
+.magic-card.open-more .magic-more { height: auto; }
+.magic-detail.animating, .magic-more.animating { will-change: height; }
+.magic-detail-inner {
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.9s var(--ease-gentle), transform 0.9s var(--ease-gentle);
+}
+.magic-card.open .magic-detail > .magic-detail-inner,
+.magic-card.open-more .magic-more > .magic-detail-inner {
+  opacity: 1;
+  transform: translateY(0);
+}
 .magic-rows { padding: 0 24px 24px; }
 .magic-row { padding: 14px 0; border-top: 1px solid var(--hairline-soft); }
 .magic-row dt {
@@ -821,12 +832,6 @@ body.profile-open { overflow: hidden; }
 /* 2段階目：詳細を見る→残りの項目 */
 .magic-rows-stage1 { padding-bottom: 0; }
 .magic-rows-stage2 { padding-bottom: 8px; }
-.magic-more {
-  display: grid;
-  grid-template-rows: 0fr;
-  transition: grid-template-rows 1.1s var(--ease-gentle);
-}
-.magic-card.open-more .magic-more { grid-template-rows: 1fr; }
 .magic-more-button {
   display: block;
   margin: 4px auto 20px;
