@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
 <meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
 <title>SS | JMデータベース</title>
-<link rel="stylesheet" href="style.css?v=44">
+<link rel="stylesheet" href="style.css?v=46">
 <script>
 if (window.self !== window.top) {
   document.documentElement.classList.add('framed');
@@ -53,8 +53,8 @@ if (window.self !== window.top) {
     </div>
     <div class="pager" id="pager">
       <span id="page-indicator">1 / 1</span>
-      <button class="zoom-toggle" id="zoom-toggle" type="button" aria-pressed="false">拡大</button>
-      <span class="zoom-hint">2回タップでも拡大できます</span>
+      <button class="fit-toggle" id="fit-toggle" type="button" aria-pressed="false">全体を見る</button>
+      <span class="fit-hint">2回タップでも切り替えできます</span>
     </div>
   </div>
 </main>
@@ -229,7 +229,7 @@ SSデータここまで
   var stageWrapEl = document.getElementById('ss-stage-wrap');
   var scrollEl = document.getElementById('ss-scroll');
   var canvasEl = document.getElementById('ss-canvas');
-  var zoomBtn = document.getElementById('zoom-toggle');
+  var fitBtn = document.getElementById('fit-toggle');
   var prevBtn = document.getElementById('page-prev');
   var nextBtn = document.getElementById('page-next');
   var indicatorEl = document.getElementById('page-indicator');
@@ -398,63 +398,33 @@ SSデータここまで
     return currentNovel && currentNovel.pages ? currentNovel.pages.length : 0;
   }
 
-  /* ---------- 拡大（1倍／2倍） ----------
-     画像は常に本文幅いっぱい（左右16px余白）に表示し、
-     縦に長いページはビューア内を縦スクロールして読む。
-     拡大すると幅2倍になり、縦横スクロール（パン）で読める */
-  var zoomed = false;
+  /* ---------- 表示モード（大きく読む／全体を見る） ----------
+     既定は本文幅いっぱい（左右16px余白）に表示し、縦に長いページは
+     ビューア内を縦スクロールして読む。「全体を見る」を押すと、
+     ページ全体が画面の高さに収まる大きさ（contain）になる */
+  var fitAll = false;
   var pageRatios = {}; /* 画像ごとの縦横比（幅/高さ）を覚えておく */
-  var pendingScroll = null;
+  var currentRatio = 1206 / 2131; /* 既定は縦長ページの比率 */
 
-  function applyPendingScroll() {
-    if (!pendingScroll) return;
-    scrollEl.scrollLeft = pendingScroll.x;
-    scrollEl.scrollTop = pendingScroll.y;
+  /* 全体表示のとき、キャンバス幅を「横幅いっぱい」と
+     「高さいっぱいになる幅」の小さい方に合わせる */
+  function applyFitWidth() {
+    if (!fitAll) { canvasEl.style.width = ''; return; }
+    var w = Math.min(scrollEl.clientWidth, scrollEl.clientHeight * currentRatio);
+    canvasEl.style.width = Math.max(0, Math.floor(w)) + 'px';
   }
-  canvasEl.addEventListener('transitionend', function (e) {
-    if (e.propertyName === 'width') { applyPendingScroll(); pendingScroll = null; }
-  });
-
-  /* focusRatio: 拡大の中心にしたい画像内の位置（0〜1）。
-     省略時は今見えている範囲の中心を保つ */
-  function setZoom(on, focusRatio) {
-    if (zoomed === on) return;
-    var viewW = scrollEl.clientWidth;
-    var viewH = scrollEl.clientHeight;
-    var oldW = canvasEl.offsetWidth || viewW;
-    var oldH = canvasEl.offsetHeight || viewH;
-    var rx = focusRatio ? focusRatio.x
-      : (oldW ? (scrollEl.scrollLeft + viewW / 2) / oldW : 0.5);
-    var ry = focusRatio ? focusRatio.y
-      : (oldH ? (scrollEl.scrollTop + viewH / 2) / oldH : 0);
-    zoomed = on;
-    stageWrapEl.classList.toggle('zoomed', on);
-    zoomBtn.textContent = on ? '縮小' : '拡大';
-    zoomBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
-    var newW = viewW * (on ? 2 : 1);
-    var newH = oldW ? oldH * (newW / oldW) : viewH;
-    pendingScroll = {
-      x: Math.max(0, rx * newW - viewW / 2),
-      y: Math.max(0, ry * newH - viewH / 2)
-    };
-    /* 幅のアニメーション中もできるだけ中心を保ち、終わったら正確に合わせる */
-    requestAnimationFrame(applyPendingScroll);
-    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      requestAnimationFrame(function () { applyPendingScroll(); pendingScroll = null; });
-    } else {
-      setTimeout(function () { applyPendingScroll(); pendingScroll = null; }, 500);
-    }
-  }
-  function resetZoom() {
-    zoomed = false;
-    stageWrapEl.classList.remove('zoomed');
-    zoomBtn.textContent = '拡大';
-    zoomBtn.setAttribute('aria-pressed', 'false');
-    pendingScroll = null;
+  function setFit(on) {
+    fitAll = on;
+    stageWrapEl.classList.toggle('fit-all', on);
+    fitBtn.textContent = on ? '大きく読む' : '全体を見る';
+    fitBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    applyFitWidth();
     scrollEl.scrollLeft = 0;
     scrollEl.scrollTop = 0;
   }
-  zoomBtn.addEventListener('click', function () { setZoom(!zoomed); });
+  function resetFit() { setFit(false); }
+  fitBtn.addEventListener('click', function () { setFit(!fitAll); });
+  window.addEventListener('resize', applyFitWidth);
 
   /* ページ p を表示する。前後のページは先読みして切り替えをなめらかにする。
      画像の縦横比に合わせてキャンバスの高さを決めるので、
@@ -465,14 +435,18 @@ SSデータここまで
     if (p < 0) p = 0;
     if (p > total - 1) p = total - 1;
     currentPage = p;
-    resetZoom();
+    scrollEl.scrollLeft = 0;
+    scrollEl.scrollTop = 0;
     var src = currentNovel.pages[p];
     stageEl.style.backgroundImage = 'url("' + src + '")';
     if (pageRatios[src]) {
-      canvasEl.style.aspectRatio = String(pageRatios[src]);
+      canvasEl.style.aspectRatio = String(pageRatios[src].css);
+      currentRatio = pageRatios[src].num;
     } else {
       canvasEl.style.aspectRatio = ''; /* 既定（縦長ページの比率）で先に表示 */
+      currentRatio = 1206 / 2131;
     }
+    applyFitWidth();
     stageEl.setAttribute('aria-label',
       currentNovel.title + '（' + (p + 1) + 'ページ目）');
     indicatorEl.textContent = (p + 1) + ' / ' + total;
@@ -484,9 +458,14 @@ SSデータここまで
       var img = new Image();
       img.onload = function () {
         if (img.naturalWidth && img.naturalHeight) {
-          pageRatios[qsrc] = img.naturalWidth + ' / ' + img.naturalHeight;
+          pageRatios[qsrc] = {
+            css: img.naturalWidth + ' / ' + img.naturalHeight,
+            num: img.naturalWidth / img.naturalHeight
+          };
           if (q === currentPage) {
-            canvasEl.style.aspectRatio = String(pageRatios[qsrc]);
+            canvasEl.style.aspectRatio = String(pageRatios[qsrc].css);
+            currentRatio = pageRatios[qsrc].num;
+            applyFitWidth();
           }
         }
       };
@@ -501,7 +480,7 @@ SSデータここまで
   prevBtn.addEventListener('click', goPrev);
 
   /* 画像タップ：右側＝次ページ、左側＝前ページ。
-     ただし2回タップは拡大／縮小に使うため、1回目のページ送りは
+     ただし2回タップは全体表示の切り替えに使うため、1回目のページ送りは
      少しだけ待って、2回目が来たら取り消す。
      ドラッグ（スクロール）した場合はクリック自体が発生しないので、
      パン操作でページが送られることはない */
@@ -519,14 +498,10 @@ SSデータここまで
     }, 280);
   });
 
-  /* マウスのダブルクリックでも拡大／縮小できる */
-  shieldEl.addEventListener('dblclick', function (e) {
+  /* マウスのダブルクリックでも全体表示を切り替えできる */
+  shieldEl.addEventListener('dblclick', function () {
     cancelPendingTap();
-    var rect = shieldEl.getBoundingClientRect();
-    setZoom(!zoomed, {
-      x: (e.clientX - rect.left) / rect.width,
-      y: (e.clientY - rect.top) / rect.height
-    });
+    setFit(!fitAll);
   });
 
   /* ダブルタップズーム抑止（ビューア内のみ）：
@@ -544,13 +519,9 @@ SSデータここまで
     if (!t || t.disabled) return;
     var touch = e.changedTouches && e.changedTouches[0];
     if (t === shieldEl) {
-      /* 画像の2回タップは拡大／縮小。1回目のページ送りは取り消す */
+      /* 画像の2回タップは全体表示の切り替え。1回目のページ送りは取り消す */
       cancelPendingTap();
-      var rect = shieldEl.getBoundingClientRect();
-      setZoom(!zoomed, touch ? {
-        x: (touch.clientX - rect.left) / rect.width,
-        y: (touch.clientY - rect.top) / rect.height
-      } : null);
+      setFit(!fitAll);
       return;
     }
     t.dispatchEvent(new MouseEvent('click', {
@@ -598,12 +569,13 @@ SSデータここまで
     notifyOverlay(true);
     document.body.classList.add('viewer-open'); /* 背面のスクロールを止める */
     window.scrollTo(0, 0);
+    resetFit(); /* 開いたら大きく読む表示から */
     showPage(0); /* 開いたら1ページ目から */
   }
 
   document.getElementById('back-button').addEventListener('click', function () {
     cancelPendingTap();
-    resetZoom();
+    resetFit();
     viewerEl.classList.remove('open');
     notifyOverlay(false);
     document.body.classList.remove('viewer-open');

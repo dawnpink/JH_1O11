@@ -901,9 +901,9 @@ body.profile-open { overflow: hidden; }
 .metaphor-value {
   margin: 0;
   font-family: var(--font-mincho);
-  font-size: 16px;
+  font-size: 14.5px;
   font-weight: 500;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   line-height: 1.7;
   color: var(--ink);
 }
@@ -1240,7 +1240,7 @@ body.viewer-open { overflow: hidden; }
 #viewer-meta { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
 /* 画像は本文幅いっぱい（ビューアの左右16px余白の内側）に表示する。
    高さで縮めず、縦に長いページはこの中を縦スクロールして読む。
-   拡大時はキャンバス幅が2倍になり、縦横スクロールでパンできる */
+   「全体を見る」時はJSが幅を高さに合わせて縮め、全体を収める */
 .ss-stage-wrap {
   position: relative;
   flex: 1 1 auto;
@@ -1272,7 +1272,9 @@ body.viewer-open { overflow: hidden; }
   aspect-ratio: 1206 / 2131;
   transition: width 0.45s var(--ease-gentle);
 }
-.ss-stage-wrap.zoomed .ss-canvas { width: 200%; }
+.ss-stage-wrap.fit-all .ss-scroll { overflow: hidden; }
+.ss-stage-wrap.fit-all .ss-scroll-inner { justify-content: center; height: 100%; }
+.ss-stage-wrap.fit-all .ss-canvas { margin-inline: auto; }
 #ss-stage {
   position: absolute;
   inset: 0;
@@ -1333,7 +1335,7 @@ body.viewer-open { overflow: hidden; }
   letter-spacing: 0.24em;
   color: var(--faint);
 }
-.zoom-toggle {
+.fit-toggle {
   font-family: var(--font-mincho);
   font-size: 12.5px;
   font-weight: 500;
@@ -1348,8 +1350,8 @@ body.viewer-open { overflow: hidden; }
   cursor: pointer;
   transition: background-color 0.7s ease;
 }
-.zoom-toggle:active { background: var(--white-3); }
-.zoom-hint { font-size: 11px; color: var(--faint); letter-spacing: 0.06em; }
+.fit-toggle:active { background: var(--white-3); }
+.fit-hint { font-size: 11px; color: var(--faint); letter-spacing: 0.06em; }
 #novel-viewer.open #back-button {
   position: fixed;
   left: 50%;
