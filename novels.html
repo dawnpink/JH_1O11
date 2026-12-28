@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
 <meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
 <title>SS | JMデータベース</title>
-<link rel="stylesheet" href="style.css?v=41">
+<link rel="stylesheet" href="style.css?v=42">
 <script>
 if (window.self !== window.top) {
   document.documentElement.classList.add('framed');
@@ -242,12 +242,12 @@ SSデータここまで
     return Math.max(1, Math.ceil(sortedNovels.length / LIST_PAGE_SIZE));
   }
 
-  function createCard(entry, order, pos) {
+  function createCard(entry, order, pos, animate) {
     var novel = entry.novel;
     var i = entry.index;
     var btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = 'ss-card';
+    btn.className = 'ss-card' + (animate ? '' : ' no-rise');
     /* 表示ページ内での並び順に時間差を付けてふわっと出す。
        1つにつき0.05秒ずつ、上限0.4秒（9枚目以降はすべて0.4秒） */
     btn.style.animationDelay = (Math.min(pos, 8) * 0.08) + 's';
@@ -298,8 +298,8 @@ SSデータここまで
     prev.textContent = '‹ 前';
     prev.setAttribute('aria-label', '前のページ');
     prev.disabled = (currentListPage <= 0);
-    prev.addEventListener('click', function () {
-      if (currentListPage > 0) showListPage(currentListPage - 1, true);
+    prev.addEventListener('click', function (e) {
+      if (currentListPage > 0) showListPage(currentListPage - 1, e.detail === 0);
     });
     listPaginationEl.appendChild(prev);
     for (var p = 0; p < total; p++) {
@@ -311,7 +311,7 @@ SSデータここまで
         if (page === currentListPage) {
           b.setAttribute('aria-current', 'page');
         }
-        b.addEventListener('click', function () { showListPage(page, true); });
+        b.addEventListener('click', function (e) { showListPage(page, e.detail === 0); });
         listPaginationEl.appendChild(b);
       })(p);
     }
@@ -321,30 +321,60 @@ SSデータここまで
     next.textContent = '次 ›';
     next.setAttribute('aria-label', '次のページ');
     next.disabled = (currentListPage >= total - 1);
-    next.addEventListener('click', function () {
-      if (currentListPage < totalListPages() - 1) showListPage(currentListPage + 1, true);
+    next.addEventListener('click', function (e) {
+      if (currentListPage < totalListPages() - 1) showListPage(currentListPage + 1, e.detail === 0);
     });
     listPaginationEl.appendChild(next);
   }
 
   /* 一覧の page ページ目（0始まり）を表示する。
-     scroll=true のときは一覧の先頭が見える位置まで戻す */
-  function showListPage(page, scroll) {
+     ページ送りではスクロール位置を一切動かさない（タップした場所のまま）。
+     keepFocus=true（キーボード操作）のときだけ、再描画後も
+     現在ページボタンへ preventScroll 付きでフォーカスを戻す */
+  var listRenderedOnce = false;
+  function showListPage(page, keepFocus) {
     var total = totalListPages();
     if (page < 0) page = 0;
     if (page > total - 1) page = total - 1;
     currentListPage = page;
+    var keepX = window.pageXOffset;
+    var keepY = window.pageYOffset;
+    /* 最終ページ（2件）でも高さが縮んでスクロールがずれないよう、
+       これまでで一番高い一覧の高さを min-height として固定する */
+    if (itemsEl.offsetHeight > 0) {
+      var locked = parseFloat(itemsEl.style.minHeight) || 0;
+      if (itemsEl.offsetHeight > locked) {
+        itemsEl.style.minHeight = itemsEl.offsetHeight + 'px';
+      }
+    }
     itemsEl.innerHTML = '';
     var start = page * LIST_PAGE_SIZE;
     sortedNovels.slice(start, start + LIST_PAGE_SIZE).forEach(function (entry, j) {
-      itemsEl.appendChild(createCard(entry, start + j, j));
+      itemsEl.appendChild(createCard(entry, start + j, j, !listRenderedOnce));
     });
+    listRenderedOnce = true;
     renderPagination();
-    if (scroll) {
-      var y = listEl.getBoundingClientRect().top + window.pageYOffset;
-      window.scrollTo(0, y);
+    if (keepFocus) {
+      var cur = listPaginationEl.querySelector('.list-page-btn.current');
+      if (cur) cur.focus({ preventScroll: true });
     }
+    /* 内容の入れ替えで位置がずれていたら、元の位置へ即座に戻す */
+    if (window.pageXOffset !== keepX || window.pageYOffset !== keepY) {
+      window.scrollTo(keepX, keepY);
+    }
+    requestAnimationFrame(function () {
+      if (window.pageXOffset !== keepX || window.pageYOffset !== keepY) {
+        window.scrollTo(keepX, keepY);
+      }
+    });
   }
+
+  /* タップ／マウスでページ送りボタンを押したときに
+     フォーカスが移ってブラウザが勝手にスクロールするのを防ぐ。
+     キーボード操作（Tab＋Enter）はそのまま使える */
+  listPaginationEl.addEventListener('mousedown', function (e) {
+    e.preventDefault();
+  });
 
   showListPage(0, false);
 

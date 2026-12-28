@@ -1081,7 +1081,9 @@ html.ss-page, html.ss-page body, html.ss-page body * { touch-action: manipulatio
    一覧の末尾にバー自体の高さ分の余白を確保する。
    枠内表示でも main の下余白（タブバー＋32px）と合わせて
    最後の項目までタブバーの上に見える */
-#novel-list { padding-bottom: 88px; }
+#novel-list { padding-bottom: 88px; overflow-anchor: none; }
+/* ページ送りの再描画では浮き上がり（translate）を出さず、静かにフェードだけ */
+.ss-card.no-rise { animation-name: fade-in; animation-duration: 0.9s; }
 #novel-items { min-height: 312px; border-top: 1px solid var(--hairline-soft); }
 .ss-card {
   display: flex;
