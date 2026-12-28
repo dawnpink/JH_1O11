@@ -192,7 +192,10 @@ main.home-main {
 main.home-main .card { margin-bottom: 0; }
 html.framed main.home-main {
   min-height: calc(100dvh - 80px - env(safe-area-inset-bottom));
-  padding-bottom: 48px !important;
+  /* 下余白はタブバー(80px)+safe area+32pxを確保し、
+     上余白で相殺して少し上寄り中央の見え方を保つ */
+  padding-top: calc(80px + env(safe-area-inset-bottom));
+  padding-bottom: calc(80px + env(safe-area-inset-bottom) + 32px) !important;
 }
 
 /* ---------- カード ---------- */
@@ -295,19 +298,21 @@ html.framed main.home-main {
   max-width: 688px;
   margin: 0 auto;
   display: flex;
-  padding: 6px 8px;
+  /* 上下12px＋タブ56px＝タブバー高80px（+safe area）を維持 */
+  padding: 12px 8px;
 }
+/* 選択ピルは横長カプセル：高さ56px固定、横方向にだけ滑る */
 .tab-pill {
   position: absolute;
-  top: 6px;
-  bottom: 6px;
+  top: 12px;
+  height: 56px;
   left: 0;
   width: 0;
   background: var(--white-3);
   border: 1px solid var(--hairline);
   border-radius: 999px;
   box-shadow: var(--glass-edge), 0 2px 10px rgba(20, 22, 26, 0.06);
-  transition: transform 0.9s var(--ease-gentle), width 0.9s var(--ease-gentle);
+  transition: transform 0.9s var(--ease-gentle);
   pointer-events: none;
 }
 .tab-bar a {
@@ -317,8 +322,8 @@ html.framed main.home-main {
   align-items: center;
   justify-content: center;
   gap: 3px;
-  min-height: 68px;
-  padding: 8px 1px;
+  min-height: 56px;
+  padding: 6px 1px;
   text-decoration: none;
   color: var(--muted);
   font-family: var(--font-mincho);
@@ -346,7 +351,9 @@ html.framed main.home-main {
 /* 枠（シェル）の中では内側のタブバーとスピーカーボタンを隠す */
 html.framed .tab-bar { display: none !important; }
 html.framed #bgm-toggle { display: none !important; }
-html.framed main { padding-bottom: 24px !important; }
+/* 枠内ではシェルの固定タブバー(80px+safe area)が上に重なるため、
+   最後の項目が隠れないよう下余白をタブバー+32px分確保する */
+html.framed main { padding-bottom: calc(80px + env(safe-area-inset-bottom) + 32px) !important; }
 html.framed body { padding-bottom: 0; }
 
 /* ---------- 合言葉ゲート＋BGM選択 ---------- */
@@ -906,6 +913,9 @@ body.profile-open { overflow: hidden; }
   z-index: 500;
   display: flex;
   padding: 4px;
+  /* 右上のスピーカーボタン(44px＋右12px)と重ならないよう右側を空ける。
+     mainの右余白24pxを引いた分＋間隔で40px */
+  margin-right: 40px;
   margin-bottom: 24px;
   background: var(--white-2);
   -webkit-backdrop-filter: blur(16px) saturate(1.3);
@@ -933,12 +943,12 @@ body.profile-open { overflow: hidden; }
   position: relative;
   z-index: 1;
   font-family: var(--font-mincho);
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 500;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.01em;
   white-space: nowrap;
   min-height: 48px;
-  padding: 10px 2px;
+  padding: 10px 1px;
   border: none;
   border-radius: 999px;
   background: transparent;
@@ -952,6 +962,9 @@ body.profile-open { overflow: hidden; }
 .gallery-tab[data-category="gift"] { flex-grow: 3.6; }
 .gallery-tab[data-category="portfolio"] { flex-grow: 7; }
 .gallery-tab.current { color: #14161a; font-weight: 600; }
+@media (max-width: 480px) {
+  .gallery-tab { font-size: 11px; letter-spacing: 0; }
+}
 
 .gallery-grid {
   display: grid;
@@ -1059,13 +1072,10 @@ body.profile-open { overflow: hidden; }
 /* ---------- SS一覧 ---------- */
 html.ss-page, html.ss-page body, html.ss-page body * { touch-action: manipulation; }
 /* ページ分けバーが下部タブバー（80px＋safe area）に隠れないよう、
-   一覧の末尾にタブバー＋バー自体の高さ分の余白を確保する。
-   枠内表示では main の下余白が24pxに上書きされるため、
-   余白は sticky の親である #novel-list 側に付ける */
+   一覧の末尾にバー自体の高さ分の余白を確保する。
+   枠内表示でも main の下余白（タブバー＋32px）と合わせて
+   最後の項目までタブバーの上に見える */
 #novel-list { padding-bottom: 132px; }
-html.framed #novel-list {
-  padding-bottom: calc(80px + env(safe-area-inset-bottom) + 132px);
-}
 #novel-items { min-height: 312px; border-top: 1px solid var(--hairline-soft); }
 .ss-card {
   display: flex;

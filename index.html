@@ -15,7 +15,7 @@
 <meta property="og:url" content="https://dawnpink.github.io/JH_1O11/">
 <meta property="og:image" content="https://dawnpink.github.io/JH_1O11/ogp.jpg?v=2">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="style.css?v=37">
+<link rel="stylesheet" href="style.css?v=38">
 </head>
 <body class="shell">
 
@@ -403,8 +403,8 @@ window.addEventListener('message', function (e) {
   function movePill(a, animate) {
     if (!a) return;
     if (!animate) pill.style.transition = 'none';
-    pill.style.width = a.offsetWidth + 'px';
-    pill.style.transform = 'translateX(' + a.offsetLeft + 'px)';
+    pill.style.width = (a.offsetWidth - 8) + 'px';
+    pill.style.transform = 'translateX(' + (a.offsetLeft + 4) + 'px)';
     if (!animate) requestAnimationFrame(function () { pill.style.transition = ''; });
   }
   function select(page, animate) {

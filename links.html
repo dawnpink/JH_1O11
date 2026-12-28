@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
 <meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
 <title>アカウント | JMデータベース</title>
-<link rel="stylesheet" href="style.css?v=37">
+<link rel="stylesheet" href="style.css?v=38">
 <script>
 if (window.self !== window.top) {
   document.documentElement.classList.add('framed');
@@ -294,8 +294,8 @@ if (window.self !== window.top) {
   function move(a, animate) {
     if (!a) return;
     if (!animate) pill.style.transition = 'none';
-    pill.style.width = a.offsetWidth + 'px';
-    pill.style.transform = 'translateX(' + a.offsetLeft + 'px)';
+    pill.style.width = (a.offsetWidth - 8) + 'px';
+    pill.style.transform = 'translateX(' + (a.offsetLeft + 4) + 'px)';
     if (!animate) requestAnimationFrame(function(){ pill.style.transition = ''; });
   }
   function current() { return inner.querySelector('a.current') || links[0]; }
