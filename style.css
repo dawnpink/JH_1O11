@@ -1049,6 +1049,11 @@ body.lightbox-open { overflow: hidden; }
   user-select: none;
   -webkit-user-select: none;
 }
+/* キャラクターロゴなど small 指定アイテム専用：通常の約6割（ふた周り小さく）、中央寄せは親のflexで維持 */
+#lightbox-img.lightbox-img--small {
+  width: min(55.2vw, 540px, calc((100vw - 32px) * 0.6));
+  height: calc(max(200px, min(74dvh, calc(100dvh - 190px))) * 0.6);
+}
 .lightbox-shield {
   position: absolute;
   inset: 0;
