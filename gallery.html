@@ -9,7 +9,7 @@
 <title>ギャラリー | JMデータベース</title>
 <!-- ?v= はキャッシュ対策：古い style.css がブラウザに残っていて
      レイアウトが崩れるのを防ぐため、CSSを更新したら数字を上げる -->
-<link rel="stylesheet" href="style.css?v=46">
+<link rel="stylesheet" href="style.css?v=49">
 <script>
 if (window.self !== window.top) {
   document.documentElement.classList.add('framed');
@@ -92,7 +92,7 @@ if (window.self !== window.top) {
     { images: ["images/oth-chat-01.webp", "images/oth-chat-02.webp"], caption: "おしゃべり", category: "other" },
     { images: ["images/oth-title-01.webp", "images/oth-title-02.webp"], caption: "称号", category: "other" },
     { src: "images/oth-character-logo.webp", caption: "キャラクターロゴ", category: "other", small: true },
-    { src: "images/oth-item.webp", caption: "キャンディ(涙)", category: "other" },
+    { src: "images/oth-item.webp", caption: "キャンディ(涙)", category: "other", small: true },
     { src: "images/gift-01.webp", caption: "🎀", category: "gift" },
     { src: "images/pf-matrix.webp", caption: "深層心理マトリクス", category: "portfolio" },
     { images: ["images/pf-12.webp", "images/pf-13.webp"], caption: "愛の重さ", category: "portfolio" },
@@ -221,7 +221,7 @@ if (window.self !== window.top) {
       stage.style.backgroundSize = 'contain';
       stage.style.backgroundPosition = 'center';
       stage.style.backgroundRepeat = 'no-repeat';
-      // small 指定のアイテム（キャラクターロゴ）だけ、拡大表示を約6割に
+      // small 指定のアイテム（キャラクターロゴ・キャンディ(涙)）だけ、拡大表示を約6割に
       stage.classList.toggle('lightbox-img--small', !!currentList[current].small);
       var capText = currentList[current].caption || '';
       stage.setAttribute('aria-label', capText);

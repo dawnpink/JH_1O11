@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
 <meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
 <title>SS | JMデータベース</title>
-<link rel="stylesheet" href="style.css?v=46">
+<link rel="stylesheet" href="style.css?v=49">
 <script>
 if (window.self !== window.top) {
   document.documentElement.classList.add('framed');
@@ -39,7 +39,7 @@ if (window.self !== window.top) {
         <p id="viewer-meta"></p>
       </div>
     </div>
-    <div class="ss-stage-wrap" id="ss-stage-wrap">
+    <div class="ss-stage-wrap fit-all" id="ss-stage-wrap">
       <div class="ss-scroll" id="ss-scroll">
         <div class="ss-scroll-inner">
           <div class="ss-canvas" id="ss-canvas">
@@ -53,7 +53,7 @@ if (window.self !== window.top) {
     </div>
     <div class="pager" id="pager">
       <span id="page-indicator">1 / 1</span>
-      <button class="fit-toggle" id="fit-toggle" type="button" aria-pressed="false">全体を見る</button>
+      <button class="fit-toggle" id="fit-toggle" type="button" aria-pressed="true">拡大する</button>
       <span class="fit-hint">2回タップでも切り替えできます</span>
     </div>
   </div>
@@ -398,11 +398,11 @@ SSデータここまで
     return currentNovel && currentNovel.pages ? currentNovel.pages.length : 0;
   }
 
-  /* ---------- 表示モード（大きく読む／全体を見る） ----------
-     既定は本文幅いっぱい（左右16px余白）に表示し、縦に長いページは
-     ビューア内を縦スクロールして読む。「全体を見る」を押すと、
-     ページ全体が画面の高さに収まる大きさ（contain）になる */
-  var fitAll = false;
+  /* ---------- 表示モード（全体表示／拡大表示） ----------
+     既定はページ全体が画面の高さに収まる全体表示（contain）。
+     「拡大する」を押すと本文幅いっぱい（左右16px余白）に表示し、
+     縦に長いページはビューア内を縦スクロールして読む */
+  var fitAll = true;
   var pageRatios = {}; /* 画像ごとの縦横比（幅/高さ）を覚えておく */
   var currentRatio = 1206 / 2131; /* 既定は縦長ページの比率 */
 
@@ -416,13 +416,13 @@ SSデータここまで
   function setFit(on) {
     fitAll = on;
     stageWrapEl.classList.toggle('fit-all', on);
-    fitBtn.textContent = on ? '大きく読む' : '全体を見る';
+    fitBtn.textContent = on ? '拡大する' : '全体を見る';
     fitBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
     applyFitWidth();
     scrollEl.scrollLeft = 0;
     scrollEl.scrollTop = 0;
   }
-  function resetFit() { setFit(false); }
+  function resetFit() { setFit(true); }
   fitBtn.addEventListener('click', function () { setFit(!fitAll); });
   window.addEventListener('resize', applyFitWidth);
 
@@ -569,7 +569,7 @@ SSデータここまで
     notifyOverlay(true);
     document.body.classList.add('viewer-open'); /* 背面のスクロールを止める */
     window.scrollTo(0, 0);
-    resetFit(); /* 開いたら大きく読む表示から */
+    resetFit(); /* 開いたら全体表示から */
     showPage(0); /* 開いたら1ページ目から */
   }
 
