@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
 <meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
 <title>SS | JMデータベース</title>
-<link rel="stylesheet" href="style.css?v=38">
+<link rel="stylesheet" href="style.css?v=39">
 <script>
 if (window.self !== window.top) {
   document.documentElement.classList.add('framed');
@@ -292,14 +292,11 @@ SSデータここまで
     listPaginationEl.innerHTML = '';
     var total = totalListPages();
     if (total <= 1) return;
-    var status = document.createElement('span');
-    status.className = 'list-page-status';
-    status.textContent = (currentListPage + 1) + ' / ' + total + ' ページ';
-    listPaginationEl.appendChild(status);
     var prev = document.createElement('button');
     prev.type = 'button';
     prev.className = 'list-page-prev';
-    prev.textContent = '前のページ';
+    prev.textContent = '‹ 前';
+    prev.setAttribute('aria-label', '前のページ');
     prev.disabled = (currentListPage <= 0);
     prev.addEventListener('click', function () {
       if (currentListPage > 0) showListPage(currentListPage - 1, true);
@@ -321,7 +318,8 @@ SSデータここまで
     var next = document.createElement('button');
     next.type = 'button';
     next.className = 'list-page-next';
-    next.textContent = '次のページ';
+    next.textContent = '次 ›';
+    next.setAttribute('aria-label', '次のページ');
     next.disabled = (currentListPage >= total - 1);
     next.addEventListener('click', function () {
       if (currentListPage < totalListPages() - 1) showListPage(currentListPage + 1, true);
